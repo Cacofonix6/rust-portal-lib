@@ -180,19 +180,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 
 [[package]]
-name = "homelab-example"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "askama",
- "axum",
- "portal",
- "serde",
- "tokio",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "http"
 version = "1.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -370,6 +357,19 @@ dependencies = [
  "tokio",
  "tower",
  "tracing",
+]
+
+[[package]]
+name = "portal-gallery"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "askama",
+ "axum",
+ "portal",
+ "serde",
+ "tokio",
+ "tracing-subscriber",
 ]
 
 [[package]]

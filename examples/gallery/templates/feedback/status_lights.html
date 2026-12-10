@@ -1,0 +1,26 @@
+<p>A status light is a coloured dot followed by a word or two. The words carry the meaning, so the light works for people who can't tell the colours apart; the colour makes a column of them quick to scan.</p>
+
+<section class="component">
+  <h2>States</h2>
+
+  <div class="example">
+    <ul class="row">
+      <li><span class="led" data-state="ok">Up</span></li>
+      <li><span class="led" data-state="info">Updating</span></li>
+      <li><span class="led" data-state="warn">2 agents offline</span></li>
+      <li><span class="led" data-state="fail">Down since 06:40</span></li>
+      <li><span class="led">Stopped</span></li>
+    </ul>
+  </div>
+
+  <details class="code">
+    <summary>Code</summary>
+    <pre><code>{{ led_code }}</code></pre>
+  </details>
+</section>
+
+<section class="component">
+  <h2>In a table</h2>
+
+  <p>Lights do most of their work in a status column, where the eye runs down the dots. See <a href="/data/tables">Tables</a>.</p>
+</section>

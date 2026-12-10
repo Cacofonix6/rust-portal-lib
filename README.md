@@ -4,7 +4,7 @@ A general server-rendered library for easily making admin portals in Rust servic
 axum, Askama, htmx and Pico. Everything is vendored, so a portal needs no outside network.
 
 - `crates/portal`: the library
-- `examples/homelab`: a demo portal, built as a downstream crate would build one
+- `examples/gallery`: every component, working, with the code to use it; built as a downstream crate would build a portal
 
 ## Using it
 
@@ -43,10 +43,10 @@ state-changing requests, and serves the assets under `/static/`.
   refuse requests that didn't come through the proxy.
 - Implement `PortalAuth` for anything else.
 
-## Running the demo
+## Running the gallery
 
 ```sh
-cargo run -p homelab-example                       # open http://127.0.0.1:3000, signed in as a sample user
-PORTAL_AUTH=none cargo run -p homelab-example      # NoAuth: no account menu
-PORTAL_AUTH=authelia cargo run -p homelab-example  # needs a Remote-User header
+cargo run -p portal-gallery                       # open http://127.0.0.1:3000, signed in as a sample user
+PORTAL_AUTH=none cargo run -p portal-gallery      # NoAuth: no account menu
+PORTAL_AUTH=authelia cargo run -p portal-gallery  # needs a Remote-User header
 ```

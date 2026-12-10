@@ -7,6 +7,7 @@
  *
  * Classes a service's templates can use:
  *   td.actions                     a table cell of row buttons, kept compact and to the right
+ *   th.num, td.num                 a column of figures, aligned right
  *   button.danger(.outline)        a destructive action, in red
  *   .led[data-state=info|ok|warn|fail]  a status light followed by its label
  *   .muted                         secondary text
@@ -150,6 +151,8 @@
   --pico-secondary-hover-underline: var(--portal-secondary-hover);
   --pico-secondary-focus: color-mix(in srgb, var(--portal-secondary) 35%, transparent);
   --pico-secondary-inverse: var(--portal-surface);
+  --pico-code-background-color: color-mix(in srgb, var(--portal-ink) 5%, var(--portal-surface));
+  --pico-code-color: var(--portal-ink);
 }
 
 @media only screen and (prefers-color-scheme: dark) {
@@ -185,6 +188,8 @@
     --pico-secondary-hover-underline: var(--portal-secondary-hover);
     --pico-secondary-focus: color-mix(in srgb, var(--portal-secondary) 35%, transparent);
     --pico-secondary-inverse: var(--portal-surface);
+    --pico-code-background-color: color-mix(in srgb, var(--portal-ink) 5%, var(--portal-surface));
+    --pico-code-color: var(--portal-ink);
   }
 }
 
@@ -339,11 +344,21 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
   padding: 0 0 0.15rem;
 }
 
+.portal > .page > header nav[aria-label="breadcrumb"] li:not(:first-child) {
+  margin-inline-start: 0;
+}
+
+/* Pico places the divider absolutely, in padding this header doesn't have; it sits inline
+   here instead. */
 .portal > .page > header nav[aria-label="breadcrumb"] li:not(:last-child)::after {
-  margin-inline: 0.4rem;
+  position: static;
+  width: auto;
+  margin: 0 0.45rem;
 }
 
 .portal > .page > header nav[aria-label="breadcrumb"] a {
+  margin: 0;
+  padding: 0;
   color: var(--portal-muted);
 }
 
@@ -495,6 +510,10 @@ main :is(th, td) {
 
 main td form {
   margin: 0;
+}
+
+main :is(th, td).num {
+  text-align: right;
 }
 
 main td.actions {

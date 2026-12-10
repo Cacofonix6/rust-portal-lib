@@ -1,0 +1,82 @@
+/* The gallery's own frame around each component: a box for the live example and a fold for
+   its code. Added with Portal::stylesheet, after the portal's styles. */
+
+.component {
+  margin-bottom: 2.75rem;
+}
+
+.component > h2 {
+  margin-bottom: 0.35rem;
+}
+
+.example {
+  margin: 1rem 0 0.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--portal-rule);
+  border-radius: var(--pico-border-radius);
+  background-color: color-mix(in srgb, var(--portal-surface), var(--portal-ink) 2.5%);
+}
+
+.example > :last-child,
+.example form:last-child {
+  margin-bottom: 0;
+}
+
+.example .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.example .row > li {
+  list-style: none;
+  margin: 0;
+}
+
+.example .row button {
+  margin: 0;
+}
+
+details.code {
+  margin: 0;
+  border-bottom: 0;
+}
+
+details.code + details.code {
+  margin-top: 0.35rem;
+}
+
+details.code > summary {
+  font-size: 0.875rem;
+  color: var(--portal-muted);
+}
+
+details.code pre {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.index > h2 {
+  margin: 2rem 0 0.5rem;
+}
+
+.index ul {
+  padding: 0;
+}
+
+.index li {
+  list-style: none;
+  margin-bottom: 0.5rem;
+}
+
+.index li a {
+  font-family: var(--portal-display);
+  font-weight: 600;
+}
+
+.index li span {
+  color: var(--portal-muted);
+}

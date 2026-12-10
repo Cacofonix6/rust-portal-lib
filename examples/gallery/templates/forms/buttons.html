@@ -1,0 +1,57 @@
+<p>Buttons name what they do: “Save changes”, not “Submit”. Each page has one primary action at most; the rest are secondary. Destructive actions are red and ask before they act. Press any of these to see it post.</p>
+
+<section class="component">
+  <h2>Variants</h2>
+
+  <div class="example">
+    <form method="post" action="/forms/buttons" hx-post="/forms/buttons">
+      <ul class="row">
+        <li><button type="submit" name="button" value="Save changes">Save changes</button></li>
+        <li><button type="submit" name="button" value="Run now" class="secondary">Run now</button></li>
+        <li><button type="submit" name="button" value="Export" class="outline">Export</button></li>
+        <li><button type="submit" name="button" value="Cancel" class="secondary outline">Cancel</button></li>
+      </ul>
+    </form>
+  </div>
+</section>
+
+<section class="component">
+  <h2>Destructive</h2>
+
+  <p>Filled for a page's main destructive action, outlined for row actions. Pair them with <code>hx-confirm</code>.</p>
+
+  <div class="example">
+    <form method="post" action="/forms/buttons" hx-post="/forms/buttons" hx-confirm="Delete the host? This can't be undone.">
+      <ul class="row">
+        <li><button type="submit" name="button" value="Delete host" class="danger">Delete host</button></li>
+        <li><button type="submit" name="button" value="Delete" class="danger outline">Delete</button></li>
+      </ul>
+    </form>
+  </div>
+</section>
+
+<section class="component">
+  <h2>Disabled and grouped</h2>
+
+  <p>Disable a button while its action can't run, and say why nearby. Group buttons that choose between options.</p>
+
+  <div class="example">
+    <form method="post" action="/forms/buttons" hx-post="/forms/buttons">
+      <ul class="row">
+        <li><button type="submit" disabled>Saving…</button></li>
+        <li>
+          <div role="group">
+            <button type="submit" name="button" value="1 hour" class="secondary outline">1 hour</button>
+            <button type="submit" name="button" value="24 hours" class="secondary outline">24 hours</button>
+            <button type="submit" name="button" value="7 days" class="secondary outline">7 days</button>
+          </div>
+        </li>
+      </ul>
+    </form>
+  </div>
+
+  <details class="code">
+    <summary>Code</summary>
+    <pre><code>{{ buttons_code }}</code></pre>
+  </details>
+</section>

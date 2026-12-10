@@ -1,0 +1,70 @@
+<p>Tables are for scanning down a column. Figures sit right-aligned with lined-up digits, secondary details are muted, and row actions stay small at the right-hand end.</p>
+
+<section class="component">
+  <h2>A table with row actions</h2>
+
+  <p>Restart answers with a toast and leaves the table as it is.</p>
+
+  <div class="example">
+    <table>
+      <thead>
+        <tr>
+          <th>Host</th>
+          <th>Role</th>
+          <th class="num">CPU</th>
+          <th class="num">Memory</th>
+          <th class="num">Uptime</th>
+          <th>Status</th>
+          <th><span hidden>Actions</span></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for host in hosts %}
+        <tr>
+          <td>{{ host.name }}</td>
+          <td class="muted">{{ host.role }}</td>
+          <td class="num">{{ host.cpu }}%</td>
+          <td class="num">{{ host.memory }}</td>
+          <td class="num">{% if host.uptime.is_empty() %}<span class="muted">–</span>{% else %}{{ host.uptime }}{% endif %}</td>
+          <td><span class="led" data-state="{{ host.state }}">{{ host.status }}</span></td>
+          <td class="actions">
+            <form method="post" action="/data/tables/{{ host.name }}/restart" hx-post="/data/tables/{{ host.name }}/restart">
+              <button type="submit" class="secondary outline">Restart</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <details class="code">
+    <summary>Template</summary>
+    <pre><code>{{ table_code }}</code></pre>
+  </details>
+</section>
+
+<section class="component">
+  <h2>Empty</h2>
+
+  <p>An empty table keeps its headings and says how to fill it.</p>
+
+  <div class="example">
+    <table>
+      <thead>
+        <tr>
+          <th>Host</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr>
+          <td colspan="3" class="muted">No hosts yet. Add one from Settings.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,13 @@
+<p>Every part of the portal library, working. Each page shows a component, says when to use it, and gives the code to copy. The sidebar, this header and the avatar in the corner are part of the library too.</p>
+
+<div class="index">
+  {% for category in catalogue %}
+  <h2>{{ category.name }}</h2>
+
+  <ul>
+    {% for entry in category.entries %}
+    <li><a href="{{ entry.href }}">{{ entry.label }}</a> <span>{{ entry.about }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endfor %}
+</div>

@@ -1,0 +1,64 @@
+<p>A live section is part of a page that htmx replaces in place when a form inside it posts. The handler renders the whole page for a normal visit and only the section for htmx, from one template. Jobs here are kept in memory; one with “fail” in its name fails when run.</p>
+
+<section class="component">
+  <h2>Jobs</h2>
+
+  <p>Add, run and delete jobs. Adding re-renders the section with a notice; Run answers with a toast alone; Delete does both.</p>
+
+  <div class="example">
+    {% block jobs %}
+    <section id="jobs">
+      {% if let Some(notice) = notice %}
+      {{ notice }}
+      {% endif %}
+
+      <form method="post" action="/data/live-sections" hx-post="/data/live-sections" hx-target="#jobs" hx-swap="outerHTML">
+        <fieldset role="group">
+          <input name="name" placeholder="Job name" autocomplete="off" aria-label="Job name">
+          <button type="submit">Add</button>
+        </fieldset>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th><span hidden>Actions</span></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td>{{ job.name }}</td>
+            <td class="actions">
+              <form method="post" action="/data/live-sections/{{ job.id }}/run" hx-post="/data/live-sections/{{ job.id }}/run">
+                <button type="submit" class="secondary outline">Run</button>
+              </form>
+
+              <form method="post" action="/data/live-sections/{{ job.id }}/delete" hx-post="/data/live-sections/{{ job.id }}/delete" hx-target="#jobs" hx-swap="outerHTML" hx-confirm="Delete {{ job.name }}?">
+                <button type="submit" class="danger outline">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="2" class="muted">No jobs yet. Add one above.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+    {% endblock %}
+  </div>
+
+  <details class="code">
+    <summary>Template</summary>
+    <pre><code>{{ section_template }}</code></pre>
+  </details>
+
+  <details class="code">
+    <summary>Rust</summary>
+    <pre><code>{{ section_rust }}</code></pre>
+  </details>
+</section>

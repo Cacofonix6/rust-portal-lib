@@ -1,6 +1,6 @@
 [package]
-name = "homelab-example"
-description = "A demo portal built on the portal crate, as a service downstream of it would."
+name = "portal-gallery"
+description = "Every portal component, working, with the code to use it."
 edition.workspace = true
 version.workspace = true
 publish = false

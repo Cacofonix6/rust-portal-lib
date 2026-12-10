@@ -1,0 +1,34 @@
+<p>A notice is a line beside a form about what was just submitted. Use it when the user fixes the problem right there, like a mistyped field; it stays until the next submit. For outcomes with no place on the page, use a notification instead.</p>
+
+<section class="component">
+  <h2>Status and alert</h2>
+
+  <p>Try a hostname with capitals or spaces to see the alert, then a valid one to see the status.</p>
+
+  <div class="example">
+    {% block check %}
+    <section id="check">
+      {% if let Some(notice) = notice %}
+      {{ notice }}
+      {% endif %}
+
+      <form method="post" action="/feedback/notices" hx-post="/feedback/notices" hx-target="#check" hx-swap="outerHTML">
+        <fieldset role="group">
+          <input name="hostname" value="{{ hostname }}" placeholder="Hostname, like nas-02" autocomplete="off" aria-label="Hostname"{% if invalid %} aria-invalid="true"{% endif %}>
+          <button type="submit">Add host</button>
+        </fieldset>
+      </form>
+    </section>
+    {% endblock %}
+  </div>
+
+  <details class="code">
+    <summary>Template</summary>
+    <pre><code>{{ notice_template }}</code></pre>
+  </details>
+
+  <details class="code">
+    <summary>Rust</summary>
+    <pre><code>{{ notice_rust }}</code></pre>
+  </details>
+</section>

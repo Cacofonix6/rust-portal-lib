@@ -1,0 +1,41 @@
+<p>A toast pops up in the corner to say how an action went, when there's no better place on the page to say it. Send it from any handler that htmx calls.</p>
+
+<section class="component">
+  <h2>Kinds</h2>
+
+  <p>Pick a kind, and optionally write the message. Hover over a toast to keep it open.</p>
+
+  <div class="example">
+    <form method="post" action="/feedback/notifications" hx-post="/feedback/notifications">
+      <label>
+        Message
+        <input name="message" placeholder="Leave empty for a sample message" autocomplete="off">
+      </label>
+
+      <div role="group">
+        <button type="submit" name="kind" value="info" class="secondary outline"><span class="led" data-state="info">Info</span></button>
+        <button type="submit" name="kind" value="success" class="secondary outline"><span class="led" data-state="ok">Success</span></button>
+        <button type="submit" name="kind" value="warning" class="secondary outline"><span class="led" data-state="warn">Warning</span></button>
+        <button type="submit" name="kind" value="error" class="secondary outline"><span class="led" data-state="fail">Error</span></button>
+        <button type="submit" name="kind" value="all" class="secondary outline">All four</button>
+      </div>
+    </form>
+  </div>
+
+  <details class="code">
+    <summary>Code</summary>
+    <pre><code>{{ toast_code }}</code></pre>
+  </details>
+</section>
+
+<section class="component">
+  <h2>Failed requests</h2>
+
+  <p>When a request fails outright, with a server error or no answer at all, the portal shows an error toast itself. The service doesn't need to send one.</p>
+
+  <div class="example">
+    <form method="post" action="/feedback/notifications/fail" hx-post="/feedback/notifications/fail">
+      <button type="submit" class="secondary outline">Trigger a server error</button>
+    </form>
+  </div>
+</section>

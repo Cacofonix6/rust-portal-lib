@@ -1,0 +1,12 @@
+<p>The avatar in the top corner opens the account menu: who is signed in and how to sign out. It shows only when the portal's auth knows who the user is, or offers a way to sign out; a portal open to everyone has none.</p>
+
+<section class="component">
+  <h2>Where it comes from</h2>
+
+  <p>Click the avatar at the top right. The gallery signs everyone in as a sample user with its own small auth backend; behind Authelia, <code>TrustedHeader</code> fills the menu from the headers it sends. The initials come from the first and last words of the name.</p>
+
+  <details class="code" open>
+    <summary>Rust</summary>
+    <pre><code>{{ account_code }}</code></pre>
+  </details>
+</section>

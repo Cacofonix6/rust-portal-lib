@@ -1,0 +1,63 @@
+<p>Fields come from Pico and pick up the portal's colours. Each has a visible label above it. A field that's wrong is marked and says why, right beneath it.</p>
+
+<section class="component">
+  <h2>A settings form</h2>
+
+  <p>Save with an empty hostname to see an error, or fill it in to see it succeed.</p>
+
+  <div class="example">
+    <form method="post" action="/forms/inputs" hx-post="/forms/inputs">
+      <div class="grid">
+        <label>
+          Hostname
+          <input name="hostname" placeholder="nas-02" autocomplete="off">
+        </label>
+
+        <label>
+          Contact email
+          <input name="email" type="email" placeholder="ops@lab.example" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="grid">
+        <label>
+          Role
+          <select name="role">
+            <option>Storage</option>
+            <option>CI runners</option>
+            <option>Media</option>
+          </select>
+        </label>
+
+        <label>
+          Port
+          <input name="port" value="99999" aria-invalid="true" aria-describedby="port-help">
+          <small id="port-help">Ports run from 1 to 65535.</small>
+        </label>
+      </div>
+
+      <label>
+        Notes
+        <textarea name="notes" rows="3" placeholder="Anything the next person should know"></textarea>
+      </label>
+
+      <fieldset>
+        <legend>Update channel</legend>
+        <label><input type="radio" name="channel" value="stable" checked> Stable</label>
+        <label><input type="radio" name="channel" value="beta"> Beta</label>
+      </fieldset>
+
+      <fieldset>
+        <label><input type="checkbox" name="nightly" checked> Back up nightly</label>
+        <label><input type="checkbox" role="switch" name="maintenance"> Maintenance mode</label>
+      </fieldset>
+
+      <button type="submit">Save settings</button>
+    </form>
+  </div>
+
+  <details class="code">
+    <summary>Code</summary>
+    <pre><code>{{ inputs_code }}</code></pre>
+  </details>
+</section>
