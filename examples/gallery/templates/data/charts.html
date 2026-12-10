@@ -1,0 +1,47 @@
+<p>Charts show how values change over time. A handler returns the values as a <code>Chart</code>, and the page has a figure that says where to get them; the portal draws it with uPlot in the theme's colours. Drag across a chart to zoom in, and double-click to zoom out. All the data here is made up.</p>
+
+<section class="component">
+  <h2>Lines, refreshed live</h2>
+
+  <p>One line for each host, sharing one axis. This chart fetches its data again every ten seconds and keeps any zoom. Hover for every host's value at that moment.</p>
+
+  <div class="example">
+    <figure class="chart" data-src="/data/charts/cpu.json" data-refresh="10">
+      <figcaption>CPU by host, last 30 minutes (sample data)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="component">
+  <h2>Area</h2>
+
+  <p>For an amount, such as memory in use. Values in bytes are written as MiB and GiB.</p>
+
+  <div class="example">
+    <figure class="chart" data-src="/data/charts/memory.json" style="--chart-height: 12rem">
+      <figcaption>Memory in use on nas, last 24 hours (sample data)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="component">
+  <h2>Bars</h2>
+
+  <p>For a count over each interval, such as requests per hour.</p>
+
+  <div class="example">
+    <figure class="chart" data-src="/data/charts/requests.json" style="--chart-height: 12rem">
+      <figcaption>Requests per hour, last 48 hours (sample data)</figcaption>
+    </figure>
+  </div>
+
+  <details class="code">
+    <summary>Template</summary>
+    <pre><code>{{ figure_code }}</code></pre>
+  </details>
+
+  <details class="code">
+    <summary>Rust</summary>
+    <pre><code>{{ handler_code }}</code></pre>
+  </details>
+</section>

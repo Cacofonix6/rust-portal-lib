@@ -4,14 +4,22 @@
 /// Give each service a different one, so portals open side by side are told apart at a glance.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Cable {
+    /// #fc7753, the default.
     #[default]
     Coral,
+    /// #23b5d3.
     Blue,
+    /// #e3b22b.
     Yellow,
+    /// #3fae6a.
     Green,
+    /// #e5484d.
     Red,
+    /// #f08c2e.
     Orange,
+    /// #9a7be0.
     Purple,
+    /// #a29a97.
     Grey,
 }
 

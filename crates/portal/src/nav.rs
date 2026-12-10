@@ -33,6 +33,7 @@ pub(crate) struct LinkView<'a> {
 }
 
 impl Nav {
+    /// An empty nav, to add links and groups to in the order they appear.
     pub fn new() -> Self {
         Self::default()
     }

@@ -365,3 +365,35 @@ async fn the_sidebar_has_a_theme_switch_applied_before_paint() {
         )));
     }
 }
+
+#[tokio::test]
+async fn the_shell_loads_uplot_before_the_portal_script() {
+    let app = Portal::new("Lab").charts().router(pages());
+
+    let (_, _, html) = send(app.clone(), get_req("/")).await;
+
+    let uplot = html
+        .find("/static/uplot.min.js?v=")
+        .expect("uPlot's script");
+    let portal = html
+        .find("/static/portal.js?v=")
+        .expect("the portal's script");
+    assert!(uplot < portal);
+    assert!(html.contains("/static/uplot.min.css?v="));
+
+    for path in ["/static/uplot.min.js", "/static/uplot.min.css"] {
+        let (status, _, _) = send(app.clone(), get_req(path)).await;
+        assert_eq!(status, StatusCode::OK, "{path}");
+    }
+}
+
+#[tokio::test]
+async fn without_charts_there_is_no_uplot() {
+    let app = Portal::new("Lab").router(pages());
+
+    let (_, _, html) = send(app.clone(), get_req("/")).await;
+    assert!(!html.contains("uplot"));
+
+    let (status, _, _) = send(app, get_req("/static/uplot.min.js")).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}

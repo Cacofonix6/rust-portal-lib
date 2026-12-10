@@ -11,6 +11,7 @@
  *   button.danger(.outline)        a destructive action, in red
  *   .led[data-state=info|ok|warn|fail]  a status light followed by its label
  *   .muted                         secondary text
+ *   figure.chart[data-src]         a chart over time, drawn from JSON by portal.js; see Chart
  *   .table-scroll                  a box a wide table scrolls sideways in; portal.js puts
  *                                  every table in <main> in one, so it is rarely needed
  */
@@ -37,6 +38,17 @@
   --portal-avatar: #1e1e24;
   --portal-fab: var(--portal-side);
   --portal-fab-ink: var(--portal-side-ink);
+
+  /* Chart series, in the order series take them. Checked for colour-blind separation on the
+     page in each theme; each theme has its own steps. */
+  --portal-series-1: #257de0;
+  --portal-series-2: #f47230;
+  --portal-series-3: #00b894;
+  --portal-series-4: #f2a600;
+  --portal-series-5: #ee7fac;
+  --portal-series-6: #008a17;
+  --portal-series-7: #6a4ce2;
+  --portal-series-8: #ec4647;
 
   --pico-font-family: var(--portal-text);
   --pico-font-size: 100%;
@@ -82,6 +94,14 @@
     --portal-avatar: #444140;
     --portal-fab: var(--portal-cable);
     --portal-fab-ink: #1e1e24;
+    --portal-series-1: #338ced;
+    --portal-series-2: #e76624;
+    --portal-series-3: #00a888;
+    --portal-series-4: #d28e05;
+    --portal-series-5: #e24d8b;
+    --portal-series-6: #0aac23;
+    --portal-series-7: #9887ef;
+    --portal-series-8: #eb6263;
     --portal-ink: #f7ebe8;
     --portal-muted: #a29a97;
     --portal-rule: #3a3837;
@@ -106,6 +126,14 @@
   --portal-avatar: #444140;
   --portal-fab: var(--portal-cable);
   --portal-fab-ink: #1e1e24;
+  --portal-series-1: #338ced;
+  --portal-series-2: #e76624;
+  --portal-series-3: #00a888;
+  --portal-series-4: #d28e05;
+  --portal-series-5: #e24d8b;
+  --portal-series-6: #0aac23;
+  --portal-series-7: #9887ef;
+  --portal-series-8: #eb6263;
   --portal-ink: #f7ebe8;
   --portal-muted: #a29a97;
   --portal-rule: #3a3837;
@@ -731,6 +759,148 @@ main [role="alert"] {
 
 @keyframes portal-notice {
   from { opacity: 0; }
+}
+
+/* Charts: <figure class="chart" data-src="…">, drawn by portal.js with uPlot. Marks are thin,
+   the grid recessive, and text stays in the text colours; the series colours are for marks. */
+
+figure.chart {
+  position: relative;
+  margin: 0 0 var(--pico-spacing);
+}
+
+figure.chart > figcaption {
+  min-height: 1.75rem;
+  margin-bottom: 0.5rem;
+  padding-right: 7rem;
+  font-family: var(--portal-display);
+  font-weight: 600;
+  color: var(--portal-ink);
+}
+
+figure.chart .chart-plot {
+  position: relative;
+  height: var(--chart-height, 15rem);
+  transition: opacity 0.2s;
+}
+
+figure.chart.loading .chart-plot {
+  opacity: 0.55;
+}
+
+figure.chart .uplot {
+  width: 100%;
+  font-family: var(--portal-text);
+}
+
+/* The crosshair: one solid hairline that finds the time. */
+figure.chart .u-hz .u-cursor-x {
+  border-right: 1px solid var(--portal-muted);
+}
+
+figure.chart .u-select {
+  background-color: color-mix(in srgb, var(--portal-action) 14%, transparent);
+}
+
+figure.chart .chart-reset {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: auto;
+  margin: 0;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+figure.chart .chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-size: 0.875rem;
+  color: var(--portal-muted);
+}
+
+figure.chart .chart-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Series keys: a short stroke for a line, a small block for an area or bars. */
+figure.chart .chart-key {
+  flex: none;
+  width: 0.9rem;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--key);
+}
+
+figure.chart .chart-key.block {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+}
+
+figure.chart .chart-tip {
+  position: absolute;
+  top: 0.25rem;
+  z-index: 3;
+  min-width: 9rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--portal-rule);
+  border-radius: var(--pico-border-radius);
+  background-color: var(--portal-surface);
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.12);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+figure.chart .chart-tip time {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--portal-muted);
+}
+
+figure.chart .chart-tip div {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+figure.chart .chart-tip strong {
+  font-weight: 600;
+  color: var(--portal-ink);
+}
+
+figure.chart .chart-tip span:not(.chart-key) {
+  color: var(--portal-muted);
+}
+
+figure.chart .chart-error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--portal-fail);
+}
+
+figure.chart details.chart-data {
+  margin: 0.5rem 0 0;
+}
+
+figure.chart details.chart-data > summary {
+  font-size: 0.8125rem;
+  color: var(--portal-muted);
+}
+
+figure.chart details.chart-data .table-scroll {
+  max-height: 20rem;
+  overflow-y: auto;
 }
 
 /* Status lights */

@@ -30,6 +30,7 @@ pub struct Portal<A = NoAuth> {
     cable: Cable,
     auth: A,
     stylesheets: Vec<Asset>,
+    charts: bool,
 }
 
 /// What every page of a portal shares, added to each request for [`PortalCx`](crate::PortalCx).
@@ -41,10 +42,10 @@ pub(crate) struct Shared {
     pub(crate) scripts: Vec<String>,
     pub(crate) stylesheets: Vec<String>,
 
-    /// Where the sidebar's sign-out form posts, under the base path.
+    /// Where the account menu's sign-out form posts, under the base path.
     pub(crate) sign_out_post: Option<String>,
 
-    /// Where the sidebar's sign-out link goes.
+    /// Where the account menu's sign-out link goes.
     pub(crate) sign_out_link: Option<String>,
 }
 
@@ -58,11 +59,13 @@ impl Portal {
             cable: Cable::default(),
             auth: NoAuth,
             stylesheets: vec![],
+            charts: false,
         }
     }
 }
 
 impl<A: PortalAuth> Portal<A> {
+    /// The sidebar's links. The longest one matching the current path is marked as current.
     pub fn nav(mut self, nav: Nav) -> Self {
         self.nav = nav;
         self
@@ -96,6 +99,13 @@ impl<A: PortalAuth> Portal<A> {
         self
     }
 
+    /// Loads uPlot, so the portal's pages can draw [`Chart`](crate::Chart)s. Portals without
+    /// charts leave it out and skip the download.
+    pub fn charts(mut self) -> Self {
+        self.charts = true;
+        self
+    }
+
     /// Lets visitors in with `auth` instead.
     pub fn auth<B: PortalAuth>(self, auth: B) -> Portal<B> {
         Portal {
@@ -105,6 +115,7 @@ impl<A: PortalAuth> Portal<A> {
             cable: self.cable,
             auth,
             stylesheets: self.stylesheets,
+            charts: self.charts,
         }
     }
 
@@ -123,9 +134,14 @@ impl<A: PortalAuth> Portal<A> {
             None => (None, None),
         };
 
-        let scripts = [Asset::htmx(), Asset::script()];
-
-        let mut assets = vec![Asset::pico(), Asset::portal()];
+        let mut scripts = vec![Asset::htmx()];
+        let mut assets = vec![Asset::pico()];
+        if self.charts {
+            scripts.push(Asset::uplot());
+            assets.push(Asset::uplot_css());
+        }
+        scripts.push(Asset::script());
+        assets.push(Asset::portal());
         assets.extend(self.stylesheets);
 
         let shared = Shared {

@@ -10,6 +10,7 @@
 //! Set `PORTAL_ADDR` to listen somewhere else, such as a Tailscale address:
 //! `PORTAL_ADDR=100.x.y.z:3000`.
 
+mod charts;
 mod data;
 mod demo_auth;
 mod feedback;
@@ -76,6 +77,11 @@ pub(crate) const CATALOGUE: &[Category] = &[
                 href: "/data/live-sections",
                 about: "Part of a page that htmx swaps in place when a form in it posts.",
             },
+            Entry {
+                label: "Charts",
+                href: "/data/charts",
+                about: "Values over time, drawn with uPlot: zoom, live refresh and a read-out.",
+            },
         ],
     },
     Category {
@@ -138,6 +144,10 @@ async fn main() -> anyhow::Result<()> {
             "/data/live-sections",
             get(data::live_sections).post(data::create),
         )
+        .route("/data/charts", get(charts::page))
+        .route("/data/charts/cpu.json", get(charts::cpu))
+        .route("/data/charts/memory.json", get(charts::memory))
+        .route("/data/charts/requests.json", get(charts::requests))
         .route("/data/live-sections/{id}/run", post(data::run))
         .route("/data/live-sections/{id}/delete", post(data::delete))
         .route("/forms/buttons", get(forms::buttons).post(forms::press))
@@ -159,6 +169,7 @@ async fn main() -> anyhow::Result<()> {
         });
 
     let portal = Portal::new("Portal gallery")
+        .charts()
         .nav(nav)
         .stylesheet("gallery.css", include_str!("../assets/gallery.css"));
 

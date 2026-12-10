@@ -35,6 +35,81 @@ let app = Portal::new("Homelab")
 `Portal::router` wraps the pages in the auth guard and a same-origin check for
 state-changing requests, and serves the assets under `/static/`.
 
+## Telling the user how it went
+
+- `Notice` sits in the page, next to the form it answers. Use it for things the user fixes
+  right there, like a hostname with a space in it.
+- `Toast` pops up in the corner: `info`, `success`, `warning` or `error`. Use it for outcomes
+  that have no place on the page. Return it alone to swap nothing, or alongside a section:
+
+```rust
+async fn delete(cx: PortalCx, /* … */) -> Result<impl IntoResponse, PortalError> {
+    state.delete(id).await?;
+    Ok((Toast::success("Deleted the job."), cx.section(body.as_jobs())))
+}
+```
+
+Requests that fail outright, with a 500 or no answer at all, show an error toast without the
+service doing anything. The gallery's Feedback pages show each of these working.
+
+## Charts
+
+Charts over time are drawn in the browser with uPlot (vendored, MIT). Turn them on with
+`Portal::charts()`, which loads uPlot's 51 KB; portals without charts skip it. A handler
+returns the data as a `Chart`, and the page has a figure pointing at it:
+
+```rust
+async fn cpu() -> Chart {
+    Chart::over_time(times) // Unix seconds, oldest first
+        .unit("%")
+        .range(0.0, 100.0)
+        .series(Series::line("forge", forge))
+        .series(Series::line("nas", nas))
+}
+```
+
+```html
+<figure class="chart" data-src="/hosts/cpu.json" data-refresh="10">
+  <figcaption>CPU by host, last 30 minutes</figcaption>
+</figure>
+```
+
+Drag across a chart to zoom in; double-click or Reset zoom goes back, and a refresh keeps the
+zoom. Each chart has a read-out under the pointer, a legend for two or more series, its data
+as a table, and colours from the theme. Series are lines, shaded areas or bars, all on one y
+axis; put measures in different units in separate charts. The gallery's Charts page shows each.
+
+## Styling
+
+Pages are plain HTML styled by Pico, so forms, tables and buttons look right as they are. The
+portal adds a few classes for what Pico doesn't cover:
+
+| Class | For |
+|---|---|
+| `td.actions` | a table cell of row buttons, compact and to the right |
+| `th.num`, `td.num` | a column of figures, right-aligned |
+| `.led[data-state=info\|ok\|warn\|fail]` | a status light before its label |
+| `button.danger`, `button.danger.outline` | a destructive action, in red |
+| `.muted` | secondary text |
+| `.table-scroll` | a box a wide table scrolls sideways in; added to every table for you |
+
+Each portal has an accent colour (`Cable`), coral unless set. It underlines the current page
+and colours the phone menu button. Give each service its own, so portals open side by side
+are told apart:
+
+```rust
+Portal::new("Media")
+    .accent(Cable::Blue)
+    .stylesheet("media.css", include_str!("../assets/media.css")) // linked after the portal's own
+```
+
+## Phones and themes
+
+The shell needs nothing from a service to work on a phone. Below tablet width the sidebar
+becomes a sheet that slides up from a round menu button in the bottom corner, and wide tables
+scroll inside their own box rather than the page. A switch at the foot of the sidebar picks the
+system, light or dark theme, remembered in the browser and applied before the page draws.
+
 ## Auth
 
 - `NoAuth`: everyone gets in. For portals only reachable from a trusted network.
@@ -42,6 +117,10 @@ state-changing requests, and serves the assets under `/static/`.
   (`Remote-User`, `Remote-Name`, `Remote-Email`, `Remote-Groups`). Use `trust_proxy` to
   refuse requests that didn't come through the proxy.
 - Implement `PortalAuth` for anything else.
+
+When the auth knows who signed in (`PortalAuth::account`) or how to sign out
+(`PortalAuth::sign_out`), an avatar in the top corner opens a menu with both. `TrustedHeader`
+fills it from the proxy's headers; with `NoAuth` there is no menu.
 
 ## Running the gallery
 

@@ -16,10 +16,26 @@
 //!   that failed to start. Requests
 //!   that fail outright (a 500, or no answer at all) get an error toast without the service
 //!   doing anything.
+//!
+//! The shell works from a phone up. Below tablet width the sidebar becomes a sheet that a
+//! round button by the thumb opens, and wide tables scroll inside their own box. A switch at
+//! the foot of the sidebar picks the system, light or dark theme, remembered in the browser.
+//!
+//! Charts over time are drawn in the browser with uPlot, from JSON a handler returns as a
+//! [`Chart`]. They zoom, refresh on a timer, and follow the theme.
+//!
+//! The portal is styled with Pico, so plain HTML looks right. A few classes cover what Pico
+//! doesn't: `td.actions` for row buttons, `.num` for columns of figures, `.led` for status
+//! lights, `.danger` for destructive buttons and `.muted` for secondary text. Give each portal
+//! its own [`Cable`] colour with [`Portal::accent`], and add styles with
+//! [`Portal::stylesheet`].
+
+#![deny(missing_docs)]
 
 mod assets;
 mod auth;
 mod cable;
+mod chart;
 mod context;
 mod error;
 mod middleware;
@@ -32,6 +48,7 @@ mod toast;
 
 pub use auth::{Account, NoAuth, Outcome, PortalAuth, RemoteUser, SignOut, TrustedHeader};
 pub use cable::Cable;
+pub use chart::{Chart, Series};
 pub use context::PortalCx;
 pub use error::PortalError;
 pub use nav::Nav;

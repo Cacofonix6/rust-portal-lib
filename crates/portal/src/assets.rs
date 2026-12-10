@@ -5,6 +5,10 @@ const PICO: &[u8] = include_bytes!("../assets/pico.min.css");
 const PORTAL: &[u8] = include_bytes!("../assets/portal.css");
 const PORTAL_JS: &[u8] = include_bytes!("../assets/portal.js");
 
+/// uPlot, under the MIT License; see `assets/uplot/LICENSE`.
+const UPLOT_JS: &[u8] = include_bytes!("../assets/uplot/uplot.min.js");
+const UPLOT_CSS: &[u8] = include_bytes!("../assets/uplot/uplot.min.css");
+
 /// Barlow, under the SIL Open Font License; see `assets/fonts/OFL.txt`.
 const FONTS: [(&str, &[u8]); 5] = [
     (
@@ -48,6 +52,15 @@ impl Asset {
     /// The portal's own script: toasts, and errors for requests that fail outright.
     pub(crate) fn script() -> Self {
         Self::new("portal.js", JS, PORTAL_JS)
+    }
+
+    /// uPlot, which `portal.js` draws charts with.
+    pub(crate) fn uplot() -> Self {
+        Self::new("uplot.min.js", JS, UPLOT_JS)
+    }
+
+    pub(crate) fn uplot_css() -> Self {
+        Self::new("uplot.min.css", CSS, UPLOT_CSS)
     }
 
     pub(crate) fn pico() -> Self {
