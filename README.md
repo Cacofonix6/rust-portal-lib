@@ -130,3 +130,9 @@ PORTAL_AUTH=none cargo run -p portal-gallery      # NoAuth: no account menu
 PORTAL_AUTH=authelia cargo run -p portal-gallery  # needs a Remote-User header
 PORTAL_ADDR=100.x.y.z:3000 cargo run -p portal-gallery  # listen on another address, e.g. Tailscale
 ```
+
+## License
+
+MIT; see [LICENSE](LICENSE). The bundled files keep their own licences: htmx (BSD Zero
+Clause), Pico (MIT), uPlot (MIT, `crates/portal/assets/uplot/LICENSE`) and the Barlow fonts
+(SIL Open Font License, `crates/portal/assets/fonts/OFL.txt`).

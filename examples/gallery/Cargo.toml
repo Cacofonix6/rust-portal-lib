@@ -3,6 +3,8 @@ name = "portal-gallery"
 description = "Every portal component, working, with the code to use it."
 edition.workspace = true
 version.workspace = true
+license.workspace = true
+repository.workspace = true
 publish = false
 
 [dependencies]

@@ -3,6 +3,8 @@ name = "portal"
 description = "Server-rendered admin portals for axum services: a shell, nav, assets and auth guards."
 edition.workspace = true
 version.workspace = true
+license.workspace = true
+repository.workspace = true
 
 [dependencies]
 anyhow.workspace = true
