@@ -573,6 +573,34 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
   max-width: 70ch;
 }
 
+/* Standalone: a page before the portal, such as sign-in. One narrow column under the portal's
+   name, which wears the cable colour the sidebar would. */
+
+.standalone {
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 14vh, 9rem) 1.25rem 3rem;
+}
+
+.standalone > .name {
+  display: inline-block;
+  margin-bottom: 2.5rem;
+  padding-bottom: 0.3rem;
+  font-family: var(--portal-display);
+  font-size: 1.44rem;
+  font-weight: 600;
+  line-height: 1.1;
+  box-shadow: inset 0 -3px 0 var(--portal-cable);
+}
+
+.standalone > main > h1 {
+  margin-bottom: 1.25rem;
+}
+
+.standalone > main > form > :is(button, [type="submit"]) {
+  width: 100%;
+}
+
 /* Account: an avatar in the top corner that opens a menu with who is signed in and how to
    sign out. */
 

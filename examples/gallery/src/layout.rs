@@ -1,6 +1,11 @@
 use askama::Template;
-use axum::response::Response;
-use portal::{Page, PortalCx};
+use axum::{
+    Form,
+    http::StatusCode,
+    response::{IntoResponse, Redirect, Response},
+};
+use portal::{Notice, Page, PortalCx};
+use serde::Deserialize;
 
 const HEADER_CODE: &str = r#"// This page's own header: a linked crumb, a plain one, then the heading.
 cx.page(
@@ -12,7 +17,10 @@ cx.page(
 
 // Most pages need only a heading, or a crumb for their nav group.
 Page::new("Overview")
-Page::new("Jobs").crumb("Work")"#;
+Page::new("Jobs").crumb("Work")
+
+// A page whose path isn't under its nav link names the link to mark as current.
+Page::new("Grants").nav("/")"#;
 
 const ACCOUNT_CODE: &str = r#"impl PortalAuth for MyAuth {
     type User = MyUser;
@@ -62,4 +70,63 @@ pub(crate) async fn account_menu(cx: PortalCx) -> Response {
             account_code: ACCOUNT_CODE,
         },
     )
+}
+
+const STANDALONE_CODE: &str = r#"// Public pages skip the auth.
+let public = Router::new().route("/sign-in", get(sign_in).post(check_sign_in));
+
+let app = Portal::new("Homelab")
+    .auth(MyAuth)
+    .router_with_public(pages, public);
+
+async fn sign_in(cx: PortalCx) -> Response {
+    cx.standalone(Page::new("Sign in"), SignIn::default())
+}"#;
+
+#[derive(Template)]
+#[template(path = "layout/standalone.html")]
+struct Standalone {
+    standalone_code: &'static str,
+}
+
+pub(crate) async fn standalone(cx: PortalCx) -> Response {
+    cx.page(
+        Page::new("Standalone pages").crumb("Layout"),
+        Standalone {
+            standalone_code: STANDALONE_CODE,
+        },
+    )
+}
+
+#[derive(Template, Default)]
+#[template(path = "layout/sign_in.html")]
+struct SignIn {
+    email: String,
+    notice: Option<Notice>,
+}
+
+pub(crate) async fn sign_in(cx: PortalCx) -> Response {
+    cx.standalone(Page::new("Sign in"), SignIn::default())
+}
+
+#[derive(Deserialize)]
+pub(crate) struct SignInForm {
+    email: String,
+    password: String,
+}
+
+/// Any password but "wrong" will do.
+pub(crate) async fn check_sign_in(cx: PortalCx, Form(form): Form<SignInForm>) -> Response {
+    if form.password != "wrong" {
+        return Redirect::to("/").into_response();
+    }
+
+    let body = SignIn {
+        email: form.email,
+        notice: Some(Notice::alert("Incorrect email or password.")),
+    };
+
+    let page = cx.standalone(Page::new("Sign in"), body);
+
+    (StatusCode::UNAUTHORIZED, page).into_response()
 }

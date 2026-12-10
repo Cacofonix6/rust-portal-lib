@@ -8,7 +8,13 @@ use axum::{
     response::{Html, IntoResponse, Response},
 };
 
-use crate::{auth::Account, error::PortalError, page::Page, portal::Shared, shell::Shell};
+use crate::{
+    auth::Account,
+    error::PortalError,
+    page::Page,
+    portal::Shared,
+    shell::{Shell, Standalone},
+};
 
 /// Whoever the guard let in, as the account menu shows them.
 #[derive(Clone)]
@@ -57,11 +63,13 @@ impl<S: Send + Sync> FromRequestParts<S> for PortalCx {
 impl PortalCx {
     /// Renders `body` as a full page inside the portal's shell.
     pub fn page(&self, page: Page, body: impl Template) -> Response {
+        let path = page.nav.as_deref().unwrap_or(&self.path);
+
         let shell = |body: &str| {
             Shell {
                 shared: &self.shared,
                 page: &page,
-                nav: self.shared.nav.view(&self.shared.base, &self.path),
+                nav: self.shared.nav.view(&self.shared.base, path),
                 account: self.viewer.as_ref(),
                 initials: self
                     .viewer
@@ -74,6 +82,27 @@ impl PortalCx {
         };
 
         match body.render().and_then(|body| shell(&body)) {
+            Ok(html) => html_response(html),
+            Err(failure) => PortalError::from(failure).into_response(),
+        }
+    }
+
+    /// Renders `body` as a full page on its own, with the portal's name and styles but no
+    /// sidebar or account menu. For pages a visitor sees before they are let in, such as
+    /// sign-in; see [`Portal::router_with_public`](crate::Portal::router_with_public).
+    ///
+    /// The page's breadcrumbs are not shown.
+    pub fn standalone(&self, page: Page, body: impl Template) -> Response {
+        let standalone = |body: &str| {
+            Standalone {
+                shared: &self.shared,
+                page: &page,
+                body,
+            }
+            .render()
+        };
+
+        match body.render().and_then(|body| standalone(&body)) {
             Ok(html) => html_response(html),
             Err(failure) => PortalError::from(failure).into_response(),
         }

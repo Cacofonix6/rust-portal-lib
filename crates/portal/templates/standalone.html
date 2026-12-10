@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-cable="{{ shared.cable }}">
+  <head>
+    {% include "head.html" %}
+  </head>
+  <body hx-boost="true">
+    <div class="standalone">
+      <p class="name">{{ shared.title }}</p>
+
+      <main>
+        <h1>{{ page.heading }}</h1>
+
+        {{ body|safe }}
+      </main>
+    </div>
+
+    <div id="toasts" class="toasts" hx-preserve aria-live="polite"></div>
+  </body>
+</html>

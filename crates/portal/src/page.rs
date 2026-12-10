@@ -4,6 +4,9 @@
 pub struct Page {
     pub(crate) heading: String,
     pub(crate) crumbs: Vec<Crumb>,
+
+    /// The nav link to mark as current, when it isn't the one the path falls under.
+    pub(crate) nav: Option<String>,
 }
 
 #[derive(Clone)]
@@ -20,7 +23,15 @@ impl Page {
         Self {
             heading: heading.into(),
             crumbs: vec![],
+            nav: None,
         }
+    }
+
+    /// Marks the nav link to `href` as the current one. For a page whose own path isn't under
+    /// the link it belongs to, like `/databases/{name}` reached from a link to `/`.
+    pub fn nav(mut self, href: impl Into<String>) -> Self {
+        self.nav = Some(href.into());
+        self
     }
 
     /// Adds a breadcrumb before the heading, without a link.

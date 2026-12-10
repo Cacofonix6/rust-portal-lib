@@ -8,6 +8,10 @@
 //! cannot extend a layout from this crate. Instead each page renders only its content, and
 //! [`PortalCx::page`] wraps it in the portal's shell: the head, sidebar and breadcrumbs.
 //!
+//! Pages visitors see before they are let in, such as sign-in, go to
+//! [`Portal::router_with_public`] and render with [`PortalCx::standalone`], which leaves out
+//! the sidebar.
+//!
 //! Two ways to tell the user how something went:
 //! - [`Notice`] sits in the page, next to the form it is about. Use it for problems the user
 //!   fixes right there, like a missing field.

@@ -35,6 +35,9 @@ let app = Portal::new("Homelab")
 `Portal::router` wraps the pages in the auth guard and a same-origin check for
 state-changing requests, and serves the assets under `/static/`.
 
+The sidebar link a page falls under is marked as current by its path. A page that lives
+somewhere else names its link: `Page::new("Grants").nav("/")`.
+
 ## Telling the user how it went
 
 - `Notice` sits in the page, next to the form it answers. Use it for things the user fixes
@@ -117,6 +120,19 @@ system, light or dark theme, remembered in the browser and applied before the pa
   (`Remote-User`, `Remote-Name`, `Remote-Email`, `Remote-Groups`). Use `trust_proxy` to
   refuse requests that didn't come through the proxy.
 - Implement `PortalAuth` for anything else.
+
+Pages that let visitors in, such as sign-in, can't need auth themselves. Give them to
+`router_with_public`, and render them with `standalone`, which has the portal's styles but no
+sidebar:
+
+```rust
+let public = Router::new().route("/sign-in", get(sign_in).post(check));
+let app = Portal::new("Homelab").auth(MyAuth).router_with_public(pages, public);
+
+async fn sign_in(cx: PortalCx) -> Response {
+    cx.standalone(Page::new("Sign in"), SignIn::default())
+}
+```
 
 When the auth knows who signed in (`PortalAuth::account`) or how to sign out
 (`PortalAuth::sign_out`), an avatar in the top corner opens a menu with both. `TrustedHeader`

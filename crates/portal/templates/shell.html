@@ -1,23 +1,7 @@
 <!doctype html>
 <html lang="en" data-cable="{{ shared.cable }}">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ page.heading }} – {{ shared.title }}</title>
-    <script>
-      // The theme chosen in the sidebar, applied before the page draws so it never flashes.
-      try {
-        const theme = localStorage.getItem("portal-theme");
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-      } catch {}
-    </script>
-    <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[234]..", "swap": true}, {"code": "...", "swap": false, "error": true}]}'>
-    {% for href in shared.stylesheets %}
-    <link rel="stylesheet" href="{{ href }}">
-    {% endfor %}
-    {% for src in shared.scripts %}
-    <script src="{{ src }}" defer></script>
-    {% endfor %}
+    {% include "head.html" %}
   </head>
   <body hx-boost="true">
     <div class="portal">

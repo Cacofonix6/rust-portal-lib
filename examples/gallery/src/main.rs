@@ -112,6 +112,11 @@ pub(crate) const CATALOGUE: &[Category] = &[
                 href: "/layout/account-menu",
                 about: "The avatar in the top corner, and how an auth backend fills it.",
             },
+            Entry {
+                label: "Standalone pages",
+                href: "/layout/standalone",
+                about: "Pages outside the portal, such as sign-in, without the sidebar.",
+            },
         ],
     },
 ];
@@ -154,7 +159,10 @@ async fn main() -> anyhow::Result<()> {
         .route("/forms/inputs", get(forms::inputs).post(forms::save))
         .route("/layout/page-header", get(layout::page_header))
         .route("/layout/account-menu", get(layout::account_menu))
+        .route("/layout/standalone", get(layout::standalone))
         .with_state(AppState::default());
+
+    let public = Router::new().route("/sign-in", get(layout::sign_in).post(layout::check_sign_in));
 
     let nav = CATALOGUE
         .iter()
@@ -176,9 +184,11 @@ async fn main() -> anyhow::Result<()> {
     let app = match std::env::var("PORTAL_AUTH").as_deref() {
         Ok("authelia") => portal
             .auth(TrustedHeader::authelia().sign_out_url("https://auth.example.com/logout"))
-            .router(pages),
-        Ok("none") => portal.router(pages),
-        _ => portal.auth(demo_auth::DemoAuth).router(pages),
+            .router_with_public(pages, public),
+        Ok("none") => portal.router_with_public(pages, public),
+        _ => portal
+            .auth(demo_auth::DemoAuth)
+            .router_with_public(pages, public),
     };
 
     let addr = std::env::var("PORTAL_ADDR").unwrap_or_else(|_| "127.0.0.1:3000".into());

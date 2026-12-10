@@ -126,6 +126,18 @@ impl<A: PortalAuth> Portal<A> {
     where
         S: Clone + Send + Sync + 'static,
     {
+        self.router_with_public(pages, Router::new())
+    }
+
+    /// Wraps `pages` as [`router`](Self::router) does, beside `public` pages that skip the
+    /// auth and so are open to everyone. For the pages that let visitors in, such as sign-in;
+    /// render those with [`PortalCx::standalone`](crate::PortalCx::standalone).
+    ///
+    /// Public pages still get the same-origin check.
+    pub fn router_with_public<S>(self, pages: Router<S>, public: Router<S>) -> Router<S>
+    where
+        S: Clone + Send + Sync + 'static,
+    {
         let base = self.base;
 
         let (sign_out_post, sign_out_link) = match self.auth.sign_out() {
@@ -165,6 +177,7 @@ impl<A: PortalAuth> Portal<A> {
 
         Router::new()
             .merge(pages.route_layer(middleware::from_fn_with_state(guard, require::<A>)))
+            .merge(public)
             .merge(assets::router(&assets))
             .layer(middleware::from_fn(same_origin))
             .layer(Extension(Arc::new(shared)))

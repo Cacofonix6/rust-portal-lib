@@ -1,0 +1,15 @@
+{% if let Some(notice) = notice %}{{ notice }}{% endif %}
+
+<form method="post" action="/sign-in">
+  <label>
+    Email
+    <input name="email" type="email" value="{{ email }}" required autocomplete="off">
+  </label>
+
+  <label>
+    Password
+    <input name="password" type="password" required autocomplete="off">
+  </label>
+
+  <button type="submit">Sign in</button>
+</form>

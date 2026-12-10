@@ -397,3 +397,68 @@ async fn without_charts_there_is_no_uplot() {
     let (status, _, _) = send(app, get_req("/static/uplot.min.js")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn public_pages_skip_the_auth() {
+    let public = Router::new().route(
+        "/sign-in",
+        get(|cx: PortalCx| async move {
+            cx.standalone(
+                Page::new("Sign in"),
+                Hello {
+                    who: "you".into(),
+                    notice: None,
+                },
+            )
+        })
+        .post(|| async { "signed in" }),
+    );
+
+    let app = Portal::new("Lab")
+        .nav(nav())
+        .auth(TrustedHeader::authelia())
+        .router_with_public(pages(), public);
+
+    let (status, _, _) = send(app.clone(), get_req("/")).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    let (status, _, html) = send(app.clone(), get_req("/sign-in")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(html.contains("<title>Sign in – Lab</title>"), "{html}");
+    assert!(html.contains("<h1>Sign in</h1>"));
+    assert!(html.contains("<p>Hello you</p>"));
+    assert!(html.contains("/static/portal.css?v="));
+    assert!(!html.contains("<aside"));
+    assert!(!html.contains(r#"class="account""#));
+
+    let forged = Request::post("/sign-in")
+        .header(header::HOST, "lab.example")
+        .header(header::ORIGIN, "http://elsewhere.example")
+        .body(Body::empty())
+        .unwrap();
+
+    let (status, _, _) = send(app, forged).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn a_page_can_name_its_nav_link() {
+    let pages = Router::new().route(
+        "/elsewhere",
+        get(|cx: PortalCx| async move {
+            cx.page(
+                Page::new("Elsewhere").nav("/"),
+                Hello {
+                    who: "you".into(),
+                    notice: None,
+                },
+            )
+        }),
+    );
+
+    let app = Portal::new("Lab").nav(nav()).router(pages);
+
+    let (_, _, html) = send(app, get_req("/elsewhere")).await;
+
+    assert!(html.contains(r#"<a href="/" aria-current="page">Home</a>"#));
+}
