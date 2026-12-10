@@ -337,3 +337,31 @@ async fn the_shell_has_the_toast_region_and_script() {
     let (status, _, _) = send(app, get_req("/static/portal.js")).await;
     assert_eq!(status, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn on_phones_the_menu_button_opens_the_sidebar() {
+    let app = Portal::new("Lab").router(pages());
+
+    let (_, _, html) = send(app, get_req("/")).await;
+
+    assert!(html.contains(r#"<aside id="portal-nav" popover>"#));
+    assert!(html.contains(r#"class="menu-button" popovertarget="portal-nav" aria-label="Menu""#));
+    assert!(html.contains(
+        r#"popovertarget="portal-nav" popovertargetaction="hide" aria-label="Close menu""#
+    ));
+}
+
+#[tokio::test]
+async fn the_sidebar_has_a_theme_switch_applied_before_paint() {
+    let app = Portal::new("Lab").router(pages());
+
+    let (_, _, html) = send(app, get_req("/")).await;
+
+    let head = html.split("</head>").next().unwrap();
+    assert!(head.contains(r#"localStorage.getItem("portal-theme")"#));
+    for value in ["system", "light", "dark"] {
+        assert!(html.contains(&format!(
+            r#"<input type="radio" name="portal-theme" value="{value}">"#
+        )));
+    }
+}
