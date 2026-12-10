@@ -199,7 +199,7 @@ async fn trusted_header_needs_the_user_header() {
 }
 
 #[tokio::test]
-async fn trusted_header_shows_the_user_and_sign_out() {
+async fn trusted_header_shows_the_account_menu() {
     let app = Portal::new("Lab")
         .auth(TrustedHeader::authelia().sign_out_url("https://auth.lab/logout"))
         .router(pages());
@@ -212,9 +212,24 @@ async fn trusted_header_shows_the_user_and_sign_out() {
 
     let (_, _, html) = send(app, request).await;
 
+    assert!(html.contains(r#"aria-label="Account: Gus W""#), "{html}");
+    assert!(html.contains("<strong>Gus W</strong>"));
     assert!(
-        html.contains("<span class=\"viewer\">Gus W</span>"),
-        "{html}"
+        html.contains("<span>gus</span>"),
+        "the username is the detail line without an email"
+    );
+
+    let avatar = html.split(r#"class="avatar""#).nth(1).unwrap();
+    assert_eq!(
+        avatar
+            .split("</span>")
+            .next()
+            .unwrap()
+            .split('>')
+            .nth(1)
+            .unwrap()
+            .trim(),
+        "GW"
     );
     assert!(html.contains(r#"href="https://auth.lab/logout""#));
 }
@@ -299,6 +314,15 @@ async fn refusing_htmx_swaps_nothing_and_says_why() {
     let trigger = response.headers()["hx-trigger"].to_str().unwrap();
     assert!(trigger.contains(r#""kind":"error""#), "{trigger}");
     assert!(trigger.contains("signed out"), "{trigger}");
+}
+
+#[tokio::test]
+async fn no_auth_has_no_account_menu() {
+    let app = Portal::new("Lab").router(pages());
+
+    let (_, _, html) = send(app, get_req("/")).await;
+
+    assert!(!html.contains(r#"class="account""#));
 }
 
 #[tokio::test]

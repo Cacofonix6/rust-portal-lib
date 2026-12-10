@@ -39,42 +39,62 @@
           </ul>
         </nav>
 
-        {% if viewer.is_some() || shared.sign_out_post.is_some() || shared.sign_out_link.is_some() %}
-        <footer>
-          {% if let Some(viewer) = viewer %}
-          <span class="viewer">{{ viewer }}</span>
-          {% endif %}
-
-          {% if let Some(action) = shared.sign_out_post %}
-          <form method="post" action="{{ action }}">
-            <button type="submit" class="secondary outline">Sign out</button>
-          </form>
-          {% endif %}
-
-          {% if let Some(href) = shared.sign_out_link %}
-          <a href="{{ href }}" role="button" class="secondary outline" hx-boost="false">Sign out</a>
-          {% endif %}
-        </footer>
-        {% endif %}
       </aside>
 
       <div class="page">
         <header>
-          {% if !page.crumbs.is_empty() %}
-          <nav aria-label="breadcrumb">
-            <ul>
-              {% for crumb in page.crumbs %}
-              {% if let Some(href) = crumb.href %}
-              <li><a href="{{ shared.base }}{{ href }}">{{ crumb.label }}</a></li>
-              {% else %}
-              <li>{{ crumb.label }}</li>
-              {% endif %}
-              {% endfor %}
-            </ul>
-          </nav>
-          {% endif %}
+          <div class="title">
+            {% if !page.crumbs.is_empty() %}
+            <nav aria-label="breadcrumb">
+              <ul>
+                {% for crumb in page.crumbs %}
+                {% if let Some(href) = crumb.href %}
+                <li><a href="{{ shared.base }}{{ href }}">{{ crumb.label }}</a></li>
+                {% else %}
+                <li>{{ crumb.label }}</li>
+                {% endif %}
+                {% endfor %}
+              </ul>
+            </nav>
+            {% endif %}
 
-          <h1>{{ page.heading }}</h1>
+            <h1>{{ page.heading }}</h1>
+          </div>
+
+          {% if account.is_some() || shared.sign_out_post.is_some() || shared.sign_out_link.is_some() %}
+          <details class="account">
+            <summary aria-label="Account{% if let Some(account) = account %}: {{ account.name }}{% endif %}">
+              <span class="avatar" aria-hidden="true">
+                {% if initials.is_empty() %}
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>
+                {% else %}
+                {{ initials }}
+                {% endif %}
+              </span>
+            </summary>
+
+            <div class="menu">
+              {% if let Some(account) = account %}
+              <p class="who">
+                <strong>{{ account.name }}</strong>
+                {% if let Some(detail) = account.detail %}
+                <span>{{ detail }}</span>
+                {% endif %}
+              </p>
+              {% endif %}
+
+              {% if let Some(action) = shared.sign_out_post %}
+              <form method="post" action="{{ action }}">
+                <button type="submit" class="secondary outline">Sign out</button>
+              </form>
+              {% endif %}
+
+              {% if let Some(href) = shared.sign_out_link %}
+              <a href="{{ href }}" role="button" class="secondary outline" hx-boost="false">Sign out</a>
+              {% endif %}
+            </div>
+          </details>
+          {% endif %}
         </header>
 
         <main>

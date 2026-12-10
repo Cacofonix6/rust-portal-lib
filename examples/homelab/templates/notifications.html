@@ -1,0 +1,24 @@
+<p>Send yourself a notification of each kind. Leave the message empty to use a sample one.</p>
+
+<form method="post" action="/notifications" hx-post="/notifications">
+  <label>
+    Message
+    <input name="message" placeholder="Optional" autocomplete="off">
+  </label>
+
+  <div role="group">
+    <button type="submit" name="kind" value="info" class="secondary outline"><span class="led" data-state="info">Info</span></button>
+    <button type="submit" name="kind" value="success" class="secondary outline"><span class="led" data-state="ok">Success</span></button>
+    <button type="submit" name="kind" value="warning" class="secondary outline"><span class="led" data-state="warn">Warning</span></button>
+    <button type="submit" name="kind" value="error" class="secondary outline"><span class="led" data-state="fail">Error</span></button>
+    <button type="submit" name="kind" value="all" class="secondary outline">All four</button>
+  </div>
+</form>
+
+<h2>Failed requests</h2>
+
+<p>When a request fails outright, the portal shows an error without the service sending one.</p>
+
+<form method="post" action="/notifications/fail" hx-post="/notifications/fail">
+  <button type="submit" class="secondary outline">Trigger a server error</button>
+</form>

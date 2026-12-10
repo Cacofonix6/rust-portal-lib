@@ -7,7 +7,7 @@ use axum::{
 };
 use ipnet::IpNet;
 
-use crate::auth::{Outcome, PortalAuth, SignOut};
+use crate::auth::{Account, Outcome, PortalAuth, SignOut};
 
 /// Trusts an auth proxy in front of the service, such as Authelia, to say who signed in.
 ///
@@ -31,8 +31,14 @@ pub struct TrustedHeader {
 pub struct RemoteUser {
     /// The username, from the user header.
     pub user: String,
+
+    /// The display name, when the proxy sends one.
     pub name: Option<String>,
+
+    /// The email address, when the proxy sends one.
     pub email: Option<String>,
+
+    /// The groups the user belongs to; empty when the proxy sends none.
     pub groups: Vec<String>,
 }
 
@@ -172,8 +178,21 @@ impl PortalAuth for TrustedHeader {
         }))
     }
 
-    fn display_name(user: &RemoteUser) -> Option<String> {
-        Some(user.name.clone().unwrap_or_else(|| user.user.clone()))
+    /// Shown by name, or by username without one, with their email beneath when there is
+    /// one, or else their username.
+    fn account(user: &RemoteUser) -> Option<Account> {
+        let account = Account::new(user.name.as_ref().unwrap_or(&user.user));
+
+        let detail = match (&user.email, &user.name) {
+            (Some(email), _) => Some(email),
+            (None, Some(_)) => Some(&user.user),
+            (None, None) => None,
+        };
+
+        Some(match detail {
+            Some(detail) => account.detail(detail),
+            None => account,
+        })
     }
 
     fn sign_out(&self) -> Option<SignOut> {

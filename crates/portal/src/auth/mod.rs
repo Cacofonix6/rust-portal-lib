@@ -1,3 +1,4 @@
+mod account;
 mod none;
 mod trusted_header;
 
@@ -5,6 +6,7 @@ use std::future::Future;
 
 use axum::http::{StatusCode, request::Parts};
 
+pub use account::Account;
 pub use none::NoAuth;
 pub use trusted_header::{RemoteUser, TrustedHeader};
 
@@ -22,14 +24,15 @@ pub trait PortalAuth: Send + Sync + 'static {
         request: &Parts,
     ) -> impl Future<Output = anyhow::Result<Outcome<Self::User>>> + Send;
 
-    /// The name the sidebar shows for `user`, if any.
-    fn display_name(user: &Self::User) -> Option<String> {
+    /// Who `user` is, for the account menu in the top corner. Without an account, and
+    /// without [`sign_out`](Self::sign_out), there is no menu.
+    fn account(user: &Self::User) -> Option<Account> {
         let _ = user;
 
         None
     }
 
-    /// How the sidebar offers to sign out, if it does.
+    /// How the account menu offers to sign out, if it does.
     fn sign_out(&self) -> Option<SignOut> {
         None
     }

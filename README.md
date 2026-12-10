@@ -46,6 +46,7 @@ state-changing requests, and serves the assets under `/static/`.
 ## Running the demo
 
 ```sh
-cargo run -p homelab-example                       # open http://127.0.0.1:3000
+cargo run -p homelab-example                       # open http://127.0.0.1:3000, signed in as a sample user
+PORTAL_AUTH=none cargo run -p homelab-example      # NoAuth: no account menu
 PORTAL_AUTH=authelia cargo run -p homelab-example  # needs a Remote-User header
 ```

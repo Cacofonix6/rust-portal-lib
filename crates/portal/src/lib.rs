@@ -11,8 +11,9 @@
 //! Two ways to tell the user how something went:
 //! - [`Notice`] sits in the page, next to the form it is about. Use it for problems the user
 //!   fixes right there, like a missing field.
-//! - [`Toast`] pops up in the corner, by way of htmx. Use it for outcomes that have no place
-//!   on the page, like a row that was just deleted, or a job that failed to start. Requests
+//! - [`Toast`] pops up in the corner, by way of htmx: info, success, warning or error. Use it
+//!   for outcomes that have no place on the page, like a row that was just deleted, or a job
+//!   that failed to start. Requests
 //!   that fail outright (a 500, or no answer at all) get an error toast without the service
 //!   doing anything.
 
@@ -29,7 +30,7 @@ mod portal;
 mod shell;
 mod toast;
 
-pub use auth::{NoAuth, Outcome, PortalAuth, RemoteUser, SignOut, TrustedHeader};
+pub use auth::{Account, NoAuth, Outcome, PortalAuth, RemoteUser, SignOut, TrustedHeader};
 pub use cable::Cable;
 pub use context::PortalCx;
 pub use error::PortalError;

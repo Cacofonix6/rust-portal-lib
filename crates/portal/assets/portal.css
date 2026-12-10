@@ -8,7 +8,7 @@
  * Classes a service's templates can use:
  *   td.actions                     a table cell of row buttons, kept compact and to the right
  *   button.danger(.outline)        a destructive action, in red
- *   .led[data-state=ok|warn|fail]  a status light followed by its label
+ *   .led[data-state=info|ok|warn|fail]  a status light followed by its label
  *   .muted                         secondary text
  */
 
@@ -31,6 +31,7 @@
   --portal-side-ink: #f7ebe8;
   --portal-side-muted: #a29a97;
   --portal-side-rule: #444140;
+  --portal-avatar: #1e1e24;
 
   --pico-font-family: var(--portal-text);
   --pico-font-size: 100%;
@@ -62,6 +63,7 @@
   --portal-action-ink: #ffffff;
   --portal-secondary: #5c5755;
   --portal-secondary-hover: #444140;
+  --portal-info: #0b7086;
   --portal-ok: #2b8a57;
   --portal-warn: #a86a12;
   --portal-fail: #b42335;
@@ -72,6 +74,7 @@
 @media only screen and (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --portal-side: #151519;
+    --portal-avatar: #444140;
     --portal-ink: #f7ebe8;
     --portal-muted: #a29a97;
     --portal-rule: #3a3837;
@@ -82,6 +85,7 @@
     --portal-action-ink: #1e1e24;
     --portal-secondary: #a29a97;
     --portal-secondary-hover: #d3cac7;
+    --portal-info: #23b5d3;
     --portal-ok: #5cc08a;
     --portal-warn: #e6b04a;
     --portal-fail: #f0616d;
@@ -92,6 +96,7 @@
 
 [data-theme="dark"] {
   --portal-side: #151519;
+  --portal-avatar: #444140;
   --portal-ink: #f7ebe8;
   --portal-muted: #a29a97;
   --portal-rule: #3a3837;
@@ -102,6 +107,7 @@
   --portal-action-ink: #1e1e24;
   --portal-secondary: #a29a97;
   --portal-secondary-hover: #d3cac7;
+  --portal-info: #23b5d3;
   --portal-ok: #5cc08a;
   --portal-warn: #e6b04a;
   --portal-fail: #f0616d;
@@ -296,45 +302,6 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
   outline-offset: 3px;
 }
 
-.portal > aside footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--portal-side-rule);
-  font-size: 0.875rem;
-  color: var(--portal-side-muted);
-}
-
-.portal > aside footer .viewer {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.portal > aside footer form {
-  margin: 0;
-}
-
-.portal > aside footer :is(button, [role="button"]).outline {
-  --pico-background-color: transparent;
-  --pico-border-color: var(--portal-side-rule);
-  --pico-color: var(--portal-side-ink);
-
-  width: auto;
-  margin: 0;
-  padding: 0.2rem 0.6rem;
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-.portal > aside footer :is(button, [role="button"]).outline:is(:hover, :focus) {
-  --pico-background-color: transparent;
-  --pico-color: var(--portal-side-ink);
-  --pico-border-color: var(--portal-side-muted);
-}
-
 /* Page: breadcrumbs sit above the heading, small, as the way back up. */
 
 .portal > .page {
@@ -345,30 +312,38 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
 }
 
 .portal > .page > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   padding: 1.25rem 2rem 1rem;
   border-bottom: 1px solid var(--portal-rule);
 }
 
-.portal > .page > header nav {
+.portal > .page > header .title {
+  min-width: 0;
+}
+
+.portal > .page > header nav[aria-label="breadcrumb"] {
   --pico-nav-breadcrumb-divider: "›";
   font-size: 0.875rem;
   color: var(--portal-muted);
 }
 
-.portal > .page > header nav ul {
+.portal > .page > header nav[aria-label="breadcrumb"] ul {
   margin: 0;
   padding: 0;
 }
 
-.portal > .page > header nav li {
+.portal > .page > header nav[aria-label="breadcrumb"] li {
   padding: 0 0 0.15rem;
 }
 
-.portal > .page > header nav li:not(:last-child)::after {
+.portal > .page > header nav[aria-label="breadcrumb"] li:not(:last-child)::after {
   margin-inline: 0.4rem;
 }
 
-.portal > .page > header nav a {
+.portal > .page > header nav[aria-label="breadcrumb"] a {
   color: var(--portal-muted);
 }
 
@@ -389,6 +364,113 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
 
 .portal > .page > main p {
   max-width: 70ch;
+}
+
+/* Account: an avatar in the top corner that opens a menu with who is signed in and how to
+   sign out. */
+
+.account {
+  position: relative;
+  flex: none;
+  margin: 0;
+}
+
+.account > summary {
+  display: block;
+  padding: 0;
+  border-radius: 50%;
+  list-style: none;
+  cursor: pointer;
+}
+
+.account > summary::-webkit-details-marker {
+  display: none;
+}
+
+.account > summary::after {
+  display: none;
+}
+
+.account .avatar {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background-color: var(--portal-avatar);
+  color: var(--portal-side-ink);
+  font-family: var(--portal-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  user-select: none;
+}
+
+.account > summary:hover .avatar,
+.account[open] > summary .avatar {
+  box-shadow: 0 0 0 2px var(--portal-surface), 0 0 0 4px var(--portal-cable);
+}
+
+.account > summary:focus-visible {
+  outline: none;
+}
+
+.account > summary:focus-visible .avatar {
+  box-shadow: 0 0 0 2px var(--portal-surface), 0 0 0 4px var(--portal-action);
+}
+
+.account .menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  min-width: 14rem;
+  max-width: 20rem;
+  padding: 0.75rem;
+  border: 1px solid var(--portal-rule);
+  border-radius: var(--pico-border-radius);
+  background-color: var(--portal-surface);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--portal-ink) 14%, transparent);
+}
+
+.account .who {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.account .who span {
+  overflow: hidden;
+  font-size: 0.875rem;
+  color: var(--portal-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account .who + :is(form, [role="button"]) {
+  margin-top: 0.75rem;
+}
+
+.account form {
+  margin: 0;
+}
+
+.account .menu :is(button, [role="button"]) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* A form's own buttons are as wide as their labels; Pico would stretch them across the form.
+   Buttons in a role="group" still share its width. */
+
+main form > :is(button, [type="submit"], [role="button"]) {
+  width: auto;
 }
 
 /* Tables are for scanning: figures line up, row buttons stay small and to the right. */
@@ -468,6 +550,11 @@ main [role="alert"] {
   background-color: var(--portal-muted);
 }
 
+.led[data-state="info"]::before {
+  background-color: var(--portal-info);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-info) 22%, transparent);
+}
+
 .led[data-state="ok"]::before {
   background-color: var(--portal-ok);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-ok) 22%, transparent);
@@ -511,12 +598,6 @@ main [role="alert"] {
 
   .portal > aside nav .group > span {
     display: none;
-  }
-
-  .portal > aside footer {
-    margin-left: auto;
-    padding-top: 0;
-    border-top: 0;
   }
 
   .portal > .page > header,
@@ -574,22 +655,36 @@ main [role="alert"] {
 }
 
 .toast {
+  --kind: var(--portal-info);
+
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: 0.6rem;
   width: 100%;
-  padding: 0.6rem 0.6rem 0.6rem 0.85rem;
+  padding: 0.6rem 0.6rem 0.6rem 0.75rem;
   border: 1px solid var(--portal-rule);
-  border-left: 3px solid var(--portal-ok);
+  border-left: 3px solid var(--kind);
   border-radius: var(--pico-border-radius);
-  background-color: var(--portal-surface);
+  background-color: color-mix(in srgb, var(--portal-surface), var(--kind) 6%);
   box-shadow: 0 6px 20px color-mix(in srgb, var(--portal-ink) 14%, transparent);
   pointer-events: auto;
   animation: portal-toast-in 160ms ease-out;
 }
 
-.toast[data-kind="error"] {
-  border-left-color: var(--portal-fail);
+.toast[data-kind="success"] { --kind: var(--portal-ok); }
+.toast[data-kind="warning"] { --kind: var(--portal-warn); }
+.toast[data-kind="error"]   { --kind: var(--portal-fail); }
+
+.toast .icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.05rem;
+  fill: none;
+  stroke: var(--kind);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .toast p {

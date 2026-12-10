@@ -8,11 +8,11 @@ use axum::{
     response::{Html, IntoResponse, Response},
 };
 
-use crate::{error::PortalError, page::Page, portal::Shared, shell::Shell};
+use crate::{auth::Account, error::PortalError, page::Page, portal::Shared, shell::Shell};
 
-/// The name the sidebar shows for whoever the guard let in.
+/// Whoever the guard let in, as the account menu shows them.
 #[derive(Clone)]
-pub(crate) struct Viewer(pub(crate) Option<String>);
+pub(crate) struct Viewer(pub(crate) Option<Account>);
 
 /// The portal as one request sees it. Take it in a handler to render pages and htmx sections.
 ///
@@ -21,7 +21,7 @@ pub struct PortalCx {
     shared: Arc<Shared>,
     path: String,
     target: Option<String>,
-    viewer: Option<String>,
+    viewer: Option<Account>,
 }
 
 impl<S: Send + Sync> FromRequestParts<S> for PortalCx {
@@ -62,7 +62,12 @@ impl PortalCx {
                 shared: &self.shared,
                 page: &page,
                 nav: self.shared.nav.view(&self.shared.base, &self.path),
-                viewer: self.viewer.as_deref(),
+                account: self.viewer.as_ref(),
+                initials: self
+                    .viewer
+                    .as_ref()
+                    .map(Account::initials)
+                    .unwrap_or_default(),
                 body,
             }
             .render()

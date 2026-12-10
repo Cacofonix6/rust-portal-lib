@@ -96,7 +96,7 @@ pub(crate) async fn run(
         return Err(anyhow!("job {} exited with status 1", job.name).into());
     }
 
-    Ok(Toast::status(format!("Started {}.", job.name)))
+    Ok(Toast::success(format!("Started {}.", job.name)))
 }
 
 pub(crate) async fn delete(
@@ -112,7 +112,7 @@ pub(crate) async fn delete(
     };
 
     let toast = match removed {
-        Some(job) => Toast::status(format!("Deleted {}.", job.name)),
+        Some(job) => Toast::success(format!("Deleted {}.", job.name)),
         None => Toast::error("That job was already deleted."),
     };
 

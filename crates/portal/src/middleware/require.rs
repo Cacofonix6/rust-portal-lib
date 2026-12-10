@@ -40,7 +40,7 @@ pub(crate) async fn require<A: PortalAuth>(
 
     match guard.auth.authenticate(&parts).await {
         Ok(Outcome::Allow(user)) => {
-            parts.extensions.insert(Viewer(A::display_name(&user)));
+            parts.extensions.insert(Viewer(A::account(&user)));
             parts.extensions.insert(user);
 
             next.run(Request::from_parts(parts, body)).await

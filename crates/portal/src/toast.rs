@@ -9,10 +9,11 @@ use crate::error::PortalError;
 /// The htmx event the portal's script turns into toasts.
 const EVENT: &str = "portal-toast";
 
-/// A short message that pops up in the corner of the portal, then goes. Errors stay until
-/// they are dismissed.
+/// A short message that pops up in the corner of the portal. Info and success go after five
+/// seconds and warnings after eight; errors stay until they are dismissed. Hovering a toast
+/// keeps it open.
 ///
-/// Add it to a response, alone or with others: `(Toast::status("Deleted."), cx.section(..))`.
+/// Add it to a response, alone or with others: `(Toast::success("Deleted."), cx.section(..))`.
 /// Returned by itself, it answers `204 No Content`, so htmx shows the toast and swaps nothing.
 /// It travels in htmx's `HX-Trigger` header, so it only shows for htmx requests, which every
 /// link and form in the portal makes. It still shows when the response swaps nothing.
@@ -23,18 +24,29 @@ pub struct Toast {
 }
 
 impl Toast {
-    /// Reports that something worked, in the words of the action: "Deleted the job."
-    pub fn status(message: impl Into<String>) -> Self {
-        Self {
-            kind: "status",
-            message: message.into(),
-        }
+    /// Tells the user something worth knowing that needs nothing from them.
+    pub fn info(message: impl Into<String>) -> Self {
+        Self::new("info", message)
+    }
+
+    /// Confirms that something worked, in the words of the action: "Deleted the job."
+    pub fn success(message: impl Into<String>) -> Self {
+        Self::new("success", message)
+    }
+
+    /// Flags something that worked but needs attention soon.
+    pub fn warning(message: impl Into<String>) -> Self {
+        Self::new("warning", message)
     }
 
     /// Reports what went wrong and what to do about it.
     pub fn error(message: impl Into<String>) -> Self {
+        Self::new("error", message)
+    }
+
+    fn new(kind: &'static str, message: impl Into<String>) -> Self {
         Self {
-            kind: "error",
+            kind,
             message: message.into(),
         }
     }
@@ -124,17 +136,17 @@ mod tests {
 
     #[test]
     fn carries_the_toast_as_an_htmx_event() {
-        let header = trigger((Toast::status("Saved."), StatusCode::OK));
+        let header = trigger((Toast::success("Saved."), StatusCode::OK));
 
         assert_eq!(
             header,
-            r#"{"portal-toast":[{"kind":"status","message":"Saved."}]}"#
+            r#"{"portal-toast":[{"kind":"success","message":"Saved."}]}"#
         );
     }
 
     #[test]
     fn several_toasts_share_the_event() {
-        let header = trigger((Toast::status("One"), Toast::error("Two"), "body"));
+        let header = trigger((Toast::success("One"), Toast::error("Two"), "body"));
         let events: Value = serde_json::from_str(&header).unwrap();
 
         assert_eq!(events[EVENT].as_array().unwrap().len(), 2);
@@ -152,8 +164,21 @@ mod tests {
     }
 
     #[test]
+    fn each_kind_names_itself() {
+        let kinds = [
+            Toast::info(""),
+            Toast::success(""),
+            Toast::warning(""),
+            Toast::error(""),
+        ]
+        .map(|toast| toast.kind);
+
+        assert_eq!(kinds, ["info", "success", "warning", "error"]);
+    }
+
+    #[test]
     fn alone_it_swaps_nothing() {
-        let response = Toast::status("Started.").into_response();
+        let response = Toast::info("Started.").into_response();
 
         assert_eq!(response.status(), StatusCode::NO_CONTENT);
         assert!(response.headers().contains_key("hx-trigger"));
@@ -161,7 +186,7 @@ mod tests {
 
     #[test]
     fn escapes_non_ascii() {
-        let header = trigger(Toast::status("Café – done 🎉"));
+        let header = trigger(Toast::warning("Café – done 🎉"));
 
         assert!(header.is_ascii());
 
