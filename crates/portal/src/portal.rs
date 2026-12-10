@@ -1,0 +1,143 @@
+use std::sync::Arc;
+
+use axum::{Extension, Router, middleware};
+
+use crate::{
+    assets::{self, Asset},
+    auth::{NoAuth, PortalAuth, SignOut},
+    middleware::{Guard, require, same_origin},
+    nav::Nav,
+};
+
+/// Describes a portal, then wraps a service's pages in it with [`router`](Self::router).
+///
+/// ```no_run
+/// # use axum::{Router, routing::get};
+/// # use portal::{Nav, Portal, TrustedHeader};
+/// # async fn overview() {}
+/// let pages = Router::new().route("/", get(overview));
+///
+/// let app: Router = Portal::new("Homelab")
+///     .nav(Nav::new().link("Overview", "/"))
+///     .auth(TrustedHeader::authelia())
+///     .router(pages);
+/// ```
+pub struct Portal<A = NoAuth> {
+    title: String,
+    base: String,
+    nav: Nav,
+    auth: A,
+    stylesheets: Vec<Asset>,
+}
+
+/// What every page of a portal shares, added to each request for [`PortalCx`](crate::PortalCx).
+pub(crate) struct Shared {
+    pub(crate) title: String,
+    pub(crate) base: String,
+    pub(crate) nav: Nav,
+    pub(crate) script: String,
+    pub(crate) stylesheets: Vec<String>,
+
+    /// Where the sidebar's sign-out form posts, under the base path.
+    pub(crate) sign_out_post: Option<String>,
+
+    /// Where the sidebar's sign-out link goes.
+    pub(crate) sign_out_link: Option<String>,
+}
+
+impl Portal {
+    /// A portal titled `title`, open to everyone until [`auth`](Self::auth) says otherwise.
+    pub fn new(title: impl Into<String>) -> Self {
+        Self {
+            title: title.into(),
+            base: String::new(),
+            nav: Nav::new(),
+            auth: NoAuth,
+            stylesheets: vec![],
+        }
+    }
+}
+
+impl<A: PortalAuth> Portal<A> {
+    pub fn nav(mut self, nav: Nav) -> Self {
+        self.nav = nav;
+        self
+    }
+
+    /// The path the portal's router is nested at, such as `/admin`. Links, redirects and
+    /// assets are put under it; routes and nav hrefs stay relative to the portal.
+    pub fn base_path(mut self, base: impl Into<String>) -> Self {
+        let base = base.into();
+        let base = base.trim_matches('/');
+
+        self.base = if base.is_empty() {
+            String::new()
+        } else {
+            format!("/{base}")
+        };
+
+        self
+    }
+
+    /// Serves `css` at `/static/{name}` and links it after the portal's own styles, so it can
+    /// override them.
+    pub fn stylesheet(mut self, name: &str, css: &'static str) -> Self {
+        self.stylesheets.push(Asset::stylesheet(name, css));
+        self
+    }
+
+    /// Lets visitors in with `auth` instead.
+    pub fn auth<B: PortalAuth>(self, auth: B) -> Portal<B> {
+        Portal {
+            title: self.title,
+            base: self.base,
+            nav: self.nav,
+            auth,
+            stylesheets: self.stylesheets,
+        }
+    }
+
+    /// Wraps `pages` in the portal. Every page needs the auth to let it in, every
+    /// state-changing request must come from the portal's own origin, and the assets are
+    /// served under `/static/`.
+    pub fn router<S>(self, pages: Router<S>) -> Router<S>
+    where
+        S: Clone + Send + Sync + 'static,
+    {
+        let base = self.base;
+
+        let (sign_out_post, sign_out_link) = match self.auth.sign_out() {
+            Some(SignOut::Post(path)) => (Some(format!("{base}{path}")), None),
+            Some(SignOut::Link(url)) => (None, Some(url)),
+            None => (None, None),
+        };
+
+        let htmx = Asset::htmx();
+
+        let mut assets = vec![Asset::pico(), Asset::portal()];
+        assets.extend(self.stylesheets);
+
+        let shared = Shared {
+            title: self.title,
+            nav: self.nav,
+            script: htmx.href(&base),
+            stylesheets: assets.iter().map(|asset| asset.href(&base)).collect(),
+            sign_out_post,
+            sign_out_link,
+            base: base.clone(),
+        };
+
+        assets.push(htmx);
+
+        let guard = Guard {
+            auth: Arc::new(self.auth),
+            base: base.into(),
+        };
+
+        Router::new()
+            .merge(pages.route_layer(middleware::from_fn_with_state(guard, require::<A>)))
+            .merge(assets::router(&assets))
+            .layer(middleware::from_fn(same_origin))
+            .layer(Extension(Arc::new(shared)))
+    }
+}

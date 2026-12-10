@@ -1,0 +1,92 @@
+html {
+  overscroll-behavior: none;
+}
+
+.portal {
+  display: grid;
+  grid-template-columns: 15rem 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  height: 100vh;
+}
+
+.portal > aside {
+  display: flex;
+  flex-direction: column;
+  padding: var(--pico-spacing);
+  overflow-y: auto;
+  border-right: var(--pico-border-width) solid var(--pico-muted-border-color);
+  background-color: color-mix(in srgb, var(--pico-background-color), black 16%);
+}
+
+.portal > aside h1 {
+  font-size: 1.25rem;
+}
+
+.portal > aside h1 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.portal > aside nav {
+  flex: 1;
+}
+
+.portal > aside nav span {
+  display: block;
+  margin-top: var(--pico-spacing);
+  color: var(--pico-muted-color);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.portal > aside nav ul ul {
+  margin-left: var(--pico-spacing);
+}
+
+.portal > aside footer {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--pico-spacing) / 2);
+}
+
+.portal > aside footer form {
+  margin-bottom: 0;
+}
+
+.portal > aside footer [role="button"],
+.portal > aside footer button {
+  width: 100%;
+}
+
+.portal > .page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.portal > .page > header {
+  padding: var(--pico-spacing) calc(var(--pico-spacing) * 2);
+  border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
+  background-color: color-mix(in srgb, var(--pico-background-color), black 8%);
+}
+
+.portal > .page > header nav {
+  --pico-nav-breadcrumb-divider: "›";
+}
+
+.portal > .page > header nav li {
+  padding-block: 0;
+}
+
+.portal > .page > header h2 {
+  display: inline;
+  margin-bottom: 0;
+  font-size: 1.25rem;
+}
+
+.portal > .page > main {
+  flex: 1;
+  min-height: 0;
+  padding: var(--pico-spacing) calc(var(--pico-spacing) * 2);
+  overflow-y: auto;
+}

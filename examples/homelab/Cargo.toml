@@ -1,0 +1,15 @@
+[package]
+name = "homelab-example"
+description = "A demo portal built on the portal crate, as a service downstream of it would."
+edition.workspace = true
+version.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+askama.workspace = true
+axum.workspace = true
+portal.workspace = true
+serde.workspace = true
+tokio.workspace = true
+tracing-subscriber.workspace = true

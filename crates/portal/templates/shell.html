@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.heading }} · {{ shared.title }}</title>
+    <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[234]..", "swap": true}, {"code": "...", "swap": false, "error": true}]}'>
+    {% for href in shared.stylesheets %}
+    <link rel="stylesheet" href="{{ href }}">
+    {% endfor %}
+    <script src="{{ shared.script }}"></script>
+  </head>
+  <body hx-boost="true">
+    <div class="portal">
+      <aside>
+        <h1><a href="{{ shared.base }}/">{{ shared.title }}</a></h1>
+
+        <nav>
+          <ul>
+            {% for group in nav %}
+            {% if let Some(label) = group.label %}
+            <li>
+              <span>{{ label }}</span>
+
+              <ul>
+                {% for link in group.links %}
+                <li><a href="{{ link.href }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
+                {% endfor %}
+              </ul>
+            </li>
+            {% else %}
+            {% for link in group.links %}
+            <li><a href="{{ link.href }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
+            {% endfor %}
+            {% endif %}
+            {% endfor %}
+          </ul>
+        </nav>
+
+        <footer>
+          {% if let Some(viewer) = viewer %}
+          <small>Signed in as <strong>{{ viewer }}</strong></small>
+          {% endif %}
+
+          {% if let Some(action) = shared.sign_out_post %}
+          <form method="post" action="{{ action }}">
+            <button type="submit" class="secondary outline">Sign out</button>
+          </form>
+          {% endif %}
+
+          {% if let Some(href) = shared.sign_out_link %}
+          <a href="{{ href }}" role="button" class="secondary outline" hx-boost="false">Sign out</a>
+          {% endif %}
+        </footer>
+      </aside>
+
+      <div class="page">
+        <header>
+          <nav aria-label="breadcrumb">
+            <ul>
+              {% for crumb in page.crumbs %}
+              {% if let Some(href) = crumb.href %}
+              <li><a href="{{ shared.base }}{{ href }}">{{ crumb.label }}</a></li>
+              {% else %}
+              <li>{{ crumb.label }}</li>
+              {% endif %}
+              {% endfor %}
+              <li><h2>{{ page.heading }}</h2></li>
+            </ul>
+          </nav>
+        </header>
+
+        <main>
+          {{ body|safe }}
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

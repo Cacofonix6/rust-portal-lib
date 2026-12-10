@@ -1,0 +1,17 @@
+[package]
+name = "portal"
+description = "Server-rendered admin portals for axum services: a shell, nav, assets and auth guards."
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+askama.workspace = true
+axum.workspace = true
+ipnet.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+http-body-util.workspace = true
+tokio.workspace = true
+tower.workspace = true

@@ -1,0 +1,9 @@
+<p>{{ jobs }} job{% if jobs != 1 %}s{% endif %} queued. <a href="/jobs">See jobs</a>.</p>
+
+<h3>Services</h3>
+
+<ul>
+  {% for service in services %}
+  <li><a href="{{ service.url }}">{{ service.name }}</a></li>
+  {% endfor %}
+</ul>
