@@ -49,4 +49,5 @@ state-changing requests, and serves the assets under `/static/`.
 cargo run -p portal-gallery                       # open http://127.0.0.1:3000, signed in as a sample user
 PORTAL_AUTH=none cargo run -p portal-gallery      # NoAuth: no account menu
 PORTAL_AUTH=authelia cargo run -p portal-gallery  # needs a Remote-User header
+PORTAL_ADDR=100.x.y.z:3000 cargo run -p portal-gallery  # listen on another address, e.g. Tailscale
 ```

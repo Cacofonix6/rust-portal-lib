@@ -6,6 +6,9 @@
 //! - `none` lets everyone in without an account, as `NoAuth` does.
 //! - `authelia` trusts Authelia's headers; try it with
 //!   `curl -H 'Remote-User: gus' -H 'Remote-Name: Gus' 127.0.0.1:3000`.
+//!
+//! Set `PORTAL_ADDR` to listen somewhere else, such as a Tailscale address:
+//! `PORTAL_ADDR=100.x.y.z:3000`.
 
 mod data;
 mod demo_auth;
@@ -167,7 +170,8 @@ async fn main() -> anyhow::Result<()> {
         _ => portal.auth(demo_auth::DemoAuth).router(pages),
     };
 
-    let listener = TcpListener::bind("127.0.0.1:3000").await?;
+    let addr = std::env::var("PORTAL_ADDR").unwrap_or_else(|_| "127.0.0.1:3000".into());
+    let listener = TcpListener::bind(&addr).await?;
     println!("Serving the gallery on http://{}", listener.local_addr()?);
 
     axum::serve(
