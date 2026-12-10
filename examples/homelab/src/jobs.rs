@@ -1,3 +1,4 @@
+use anyhow::anyhow;
 use askama::Template;
 use axum::{
     Form,
@@ -5,7 +6,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use portal::{Notice, Page, PortalCx};
+use portal::{Notice, Page, PortalCx, PortalError, Toast};
 use serde::Deserialize;
 
 use crate::AppState;
@@ -55,6 +56,17 @@ pub(crate) async fn create(
 
     {
         let mut jobs = state.jobs.write().await;
+
+        if jobs.iter().any(|job| job.name == name) {
+            let toast = Toast::error(format!(
+                "There's already a job called {name}. Pick another name."
+            ));
+
+            drop(jobs);
+
+            return (toast, render(&state, &cx, None).await).into_response();
+        }
+
         let id = jobs.iter().map(|job| job.id + 1).max().unwrap_or(1);
 
         jobs.push(Job {
@@ -66,14 +78,45 @@ pub(crate) async fn create(
     render(&state, &cx, Some(Notice::status(format!("Added {name}.")))).await
 }
 
+/// Starts a job. Nothing on the page changes, so the answer is only a toast. A job with
+/// "fail" in its name fails, to show what an unexpected error looks like.
+pub(crate) async fn run(
+    State(state): State<AppState>,
+    Path(id): Path<u64>,
+) -> Result<Toast, PortalError> {
+    let jobs = state.jobs.read().await;
+
+    let Some(job) = jobs.iter().find(|job| job.id == id) else {
+        return Ok(Toast::error(
+            "That job no longer exists. Reload the page to see the current list.",
+        ));
+    };
+
+    if job.name.to_lowercase().contains("fail") {
+        return Err(anyhow!("job {} exited with status 1", job.name).into());
+    }
+
+    Ok(Toast::status(format!("Started {}.", job.name)))
+}
+
 pub(crate) async fn delete(
     State(state): State<AppState>,
     cx: PortalCx,
     Path(id): Path<u64>,
 ) -> Response {
-    state.jobs.write().await.retain(|job| job.id != id);
+    let removed = {
+        let mut jobs = state.jobs.write().await;
+        let index = jobs.iter().position(|job| job.id == id);
 
-    render(&state, &cx, Some(Notice::status("Deleted."))).await
+        index.map(|index| jobs.remove(index))
+    };
+
+    let toast = match removed {
+        Some(job) => Toast::status(format!("Deleted {}.", job.name)),
+        None => Toast::error("That job was already deleted."),
+    };
+
+    (toast, render(&state, &cx, None).await).into_response()
 }
 
 /// Renders only the section when htmx is swapping it, otherwise the page.

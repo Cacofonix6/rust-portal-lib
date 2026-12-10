@@ -5,6 +5,7 @@ use axum::{Extension, Router, middleware};
 use crate::{
     assets::{self, Asset},
     auth::{NoAuth, PortalAuth, SignOut},
+    cable::Cable,
     middleware::{Guard, require, same_origin},
     nav::Nav,
 };
@@ -26,6 +27,7 @@ pub struct Portal<A = NoAuth> {
     title: String,
     base: String,
     nav: Nav,
+    cable: Cable,
     auth: A,
     stylesheets: Vec<Asset>,
 }
@@ -35,7 +37,8 @@ pub(crate) struct Shared {
     pub(crate) title: String,
     pub(crate) base: String,
     pub(crate) nav: Nav,
-    pub(crate) script: String,
+    pub(crate) cable: &'static str,
+    pub(crate) scripts: Vec<String>,
     pub(crate) stylesheets: Vec<String>,
 
     /// Where the sidebar's sign-out form posts, under the base path.
@@ -52,6 +55,7 @@ impl Portal {
             title: title.into(),
             base: String::new(),
             nav: Nav::new(),
+            cable: Cable::default(),
             auth: NoAuth,
             stylesheets: vec![],
         }
@@ -61,6 +65,12 @@ impl Portal {
 impl<A: PortalAuth> Portal<A> {
     pub fn nav(mut self, nav: Nav) -> Self {
         self.nav = nav;
+        self
+    }
+
+    /// The colour that marks this portal. Coral unless set.
+    pub fn accent(mut self, cable: Cable) -> Self {
+        self.cable = cable;
         self
     }
 
@@ -92,6 +102,7 @@ impl<A: PortalAuth> Portal<A> {
             title: self.title,
             base: self.base,
             nav: self.nav,
+            cable: self.cable,
             auth,
             stylesheets: self.stylesheets,
         }
@@ -112,7 +123,7 @@ impl<A: PortalAuth> Portal<A> {
             None => (None, None),
         };
 
-        let htmx = Asset::htmx();
+        let scripts = [Asset::htmx(), Asset::script()];
 
         let mut assets = vec![Asset::pico(), Asset::portal()];
         assets.extend(self.stylesheets);
@@ -120,14 +131,16 @@ impl<A: PortalAuth> Portal<A> {
         let shared = Shared {
             title: self.title,
             nav: self.nav,
-            script: htmx.href(&base),
+            cable: self.cable.name(),
+            scripts: scripts.iter().map(|script| script.href(&base)).collect(),
             stylesheets: assets.iter().map(|asset| asset.href(&base)).collect(),
             sign_out_post,
             sign_out_link,
             base: base.clone(),
         };
 
-        assets.push(htmx);
+        assets.extend(scripts);
+        assets.extend(Asset::fonts());
 
         let guard = Guard {
             auth: Arc::new(self.auth),

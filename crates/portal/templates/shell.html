@@ -1,25 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-cable="{{ shared.cable }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ page.heading }} · {{ shared.title }}</title>
+    <title>{{ page.heading }} – {{ shared.title }}</title>
     <meta name="htmx-config" content='{"responseHandling": [{"code": "204", "swap": false}, {"code": "[234]..", "swap": true}, {"code": "...", "swap": false, "error": true}]}'>
     {% for href in shared.stylesheets %}
     <link rel="stylesheet" href="{{ href }}">
     {% endfor %}
-    <script src="{{ shared.script }}"></script>
+    {% for src in shared.scripts %}
+    <script src="{{ src }}" defer></script>
+    {% endfor %}
   </head>
   <body hx-boost="true">
     <div class="portal">
       <aside>
-        <h1><a href="{{ shared.base }}/">{{ shared.title }}</a></h1>
+        <a class="name" href="{{ shared.base }}/">{{ shared.title }}</a>
 
-        <nav>
+        <nav aria-label="Portal">
           <ul>
             {% for group in nav %}
             {% if let Some(label) = group.label %}
-            <li>
+            <li class="group">
               <span>{{ label }}</span>
 
               <ul>
@@ -37,9 +39,10 @@
           </ul>
         </nav>
 
+        {% if viewer.is_some() || shared.sign_out_post.is_some() || shared.sign_out_link.is_some() %}
         <footer>
           {% if let Some(viewer) = viewer %}
-          <small>Signed in as <strong>{{ viewer }}</strong></small>
+          <span class="viewer">{{ viewer }}</span>
           {% endif %}
 
           {% if let Some(action) = shared.sign_out_post %}
@@ -52,10 +55,12 @@
           <a href="{{ href }}" role="button" class="secondary outline" hx-boost="false">Sign out</a>
           {% endif %}
         </footer>
+        {% endif %}
       </aside>
 
       <div class="page">
         <header>
+          {% if !page.crumbs.is_empty() %}
           <nav aria-label="breadcrumb">
             <ul>
               {% for crumb in page.crumbs %}
@@ -65,9 +70,11 @@
               <li>{{ crumb.label }}</li>
               {% endif %}
               {% endfor %}
-              <li><h2>{{ page.heading }}</h2></li>
             </ul>
           </nav>
+          {% endif %}
+
+          <h1>{{ page.heading }}</h1>
         </header>
 
         <main>
@@ -75,5 +82,7 @@
         </main>
       </div>
     </div>
+
+    <div id="toasts" class="toasts" hx-preserve aria-live="polite"></div>
   </body>
 </html>

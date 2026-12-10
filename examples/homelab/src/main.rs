@@ -29,6 +29,7 @@ async fn main() -> anyhow::Result<()> {
     let pages = Router::new()
         .route("/", get(overview::page))
         .route("/jobs", get(jobs::page).post(jobs::create))
+        .route("/jobs/{id}/run", post(jobs::run))
         .route("/jobs/{id}/delete", post(jobs::delete))
         .with_state(AppState::default());
 

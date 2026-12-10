@@ -366,6 +366,7 @@ dependencies = [
  "axum",
  "http-body-util",
  "ipnet",
+ "serde_json",
  "tokio",
  "tower",
  "tracing",

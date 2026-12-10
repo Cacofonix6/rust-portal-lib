@@ -1,9 +1,23 @@
-<p>{{ jobs }} job{% if jobs != 1 %}s{% endif %} queued. <a href="/jobs">See jobs</a>.</p>
+<p>{{ jobs }} job{% if jobs != 1 %}s{% endif %} queued. <a href="/jobs">See jobs</a></p>
 
-<h3>Services</h3>
+<h2>Services</h2>
 
-<ul>
-  {% for service in services %}
-  <li><a href="{{ service.url }}">{{ service.name }}</a></li>
-  {% endfor %}
-</ul>
+<table>
+  <thead>
+    <tr>
+      <th>Service</th>
+      <th>Host</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for service in services %}
+    <tr>
+      <td><a href="{{ service.url }}">{{ service.name }}</a></td>
+      <td class="muted">{{ service.host }}</td>
+      <td><span class="led" data-state="{{ service.state }}">{{ service.status }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

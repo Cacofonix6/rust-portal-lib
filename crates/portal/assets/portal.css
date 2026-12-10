@@ -1,92 +1,640 @@
+/*
+ * The portal's look, layered over Pico.
+ *
+ * A dark sidebar beside a light page. Each portal has a cable colour (data-cable on <html>)
+ * that underlines the current page; everything else is kept quiet so it reads. The palette is
+ * linen, raisin and charcoal, with coral as the default cable and cyan for actions.
+ *
+ * Classes a service's templates can use:
+ *   td.actions                     a table cell of row buttons, kept compact and to the right
+ *   button.danger(.outline)        a destructive action, in red
+ *   .led[data-state=ok|warn|fail]  a status light followed by its label
+ *   .muted                         secondary text
+ */
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url("fonts/barlow-400.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("fonts/barlow-500.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url("fonts/barlow-600.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 500; font-display: swap; src: url("fonts/barlow-semi-condensed-500.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Semi Condensed"; font-weight: 600; font-display: swap; src: url("fonts/barlow-semi-condensed-600.woff2") format("woff2"); }
+
+/* Tokens */
+
+:root {
+  --portal-text: "Barlow", system-ui, sans-serif;
+  --portal-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+
+  --portal-cable: #fc7753;
+
+  /* The sidebar is dark in both themes. */
+  --portal-side: #1e1e24;
+  --portal-side-ink: #f7ebe8;
+  --portal-side-muted: #a29a97;
+  --portal-side-rule: #444140;
+
+  --pico-font-family: var(--portal-text);
+  --pico-font-size: 100%;
+  --pico-line-height: 1.5;
+  --pico-border-radius: 0.25rem;
+  --pico-spacing: 1rem;
+  --pico-typography-spacing-vertical: 1rem;
+  --pico-form-element-spacing-vertical: 0.5rem;
+  --pico-form-element-spacing-horizontal: 0.75rem;
+}
+
+:root[data-cable="blue"]   { --portal-cable: #23b5d3; }
+:root[data-cable="yellow"] { --portal-cable: #e3b22b; }
+:root[data-cable="green"]  { --portal-cable: #3fae6a; }
+:root[data-cable="red"]    { --portal-cable: #e5484d; }
+:root[data-cable="orange"] { --portal-cable: #f08c2e; }
+:root[data-cable="purple"] { --portal-cable: #9a7be0; }
+:root[data-cable="grey"]   { --portal-cable: #a29a97; }
+
+:root:not([data-theme="dark"]),
+[data-theme="light"] {
+  --portal-ink: #1e1e24;
+  --portal-muted: #66605e;
+  --portal-rule: #e2d4d0;
+  --portal-surface: #f7ebe8;
+  --portal-field: #fdf8f6;
+  --portal-action: #0b7086;
+  --portal-action-hover: #085a6c;
+  --portal-action-ink: #ffffff;
+  --portal-secondary: #5c5755;
+  --portal-secondary-hover: #444140;
+  --portal-ok: #2b8a57;
+  --portal-warn: #a86a12;
+  --portal-fail: #b42335;
+  --portal-fail-hover: #951a2a;
+  --portal-fail-ink: #ffffff;
+}
+
+@media only screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --portal-side: #151519;
+    --portal-ink: #f7ebe8;
+    --portal-muted: #a29a97;
+    --portal-rule: #3a3837;
+    --portal-surface: #1e1e24;
+    --portal-field: #26262d;
+    --portal-action: #23b5d3;
+    --portal-action-hover: #5ccbe2;
+    --portal-action-ink: #1e1e24;
+    --portal-secondary: #a29a97;
+    --portal-secondary-hover: #d3cac7;
+    --portal-ok: #5cc08a;
+    --portal-warn: #e6b04a;
+    --portal-fail: #f0616d;
+    --portal-fail-hover: #f58891;
+    --portal-fail-ink: #1e1e24;
+  }
+}
+
+[data-theme="dark"] {
+  --portal-side: #151519;
+  --portal-ink: #f7ebe8;
+  --portal-muted: #a29a97;
+  --portal-rule: #3a3837;
+  --portal-surface: #1e1e24;
+  --portal-field: #26262d;
+  --portal-action: #23b5d3;
+  --portal-action-hover: #5ccbe2;
+  --portal-action-ink: #1e1e24;
+  --portal-secondary: #a29a97;
+  --portal-secondary-hover: #d3cac7;
+  --portal-ok: #5cc08a;
+  --portal-warn: #e6b04a;
+  --portal-fail: #f0616d;
+  --portal-fail-hover: #f58891;
+  --portal-fail-ink: #1e1e24;
+}
+
+/* Pico reads its colours from these, so they follow the tokens in both themes. */
+:root:not([data-theme="dark"]),
+[data-theme="light"],
+[data-theme="dark"] {
+  --pico-background-color: var(--portal-surface);
+  --pico-color: var(--portal-ink);
+  --pico-h1-color: var(--portal-ink);
+  --pico-h2-color: var(--portal-ink);
+  --pico-h3-color: var(--portal-ink);
+  --pico-muted-color: var(--portal-muted);
+  --pico-muted-border-color: var(--portal-rule);
+  --pico-table-border-color: var(--portal-rule);
+  --pico-primary: var(--portal-action);
+  --pico-primary-background: var(--portal-action);
+  --pico-primary-border: var(--portal-action);
+  --pico-primary-underline: color-mix(in srgb, var(--portal-action) 50%, transparent);
+  --pico-primary-hover: var(--portal-action-hover);
+  --pico-primary-hover-background: var(--portal-action-hover);
+  --pico-primary-hover-border: var(--portal-action-hover);
+  --pico-primary-hover-underline: var(--portal-action-hover);
+  --pico-primary-focus: color-mix(in srgb, var(--portal-action) 35%, transparent);
+  --pico-primary-inverse: var(--portal-action-ink);
+  --pico-form-element-background-color: var(--portal-field);
+  --pico-form-element-focus-color: var(--portal-action);
+  --pico-form-element-border-color: color-mix(in srgb, var(--portal-ink) 22%, var(--portal-surface));
+  --pico-secondary: var(--portal-secondary);
+  --pico-secondary-background: var(--portal-secondary);
+  --pico-secondary-border: var(--portal-secondary);
+  --pico-secondary-underline: color-mix(in srgb, var(--portal-secondary) 50%, transparent);
+  --pico-secondary-hover: var(--portal-secondary-hover);
+  --pico-secondary-hover-background: var(--portal-secondary-hover);
+  --pico-secondary-hover-border: var(--portal-secondary-hover);
+  --pico-secondary-hover-underline: var(--portal-secondary-hover);
+  --pico-secondary-focus: color-mix(in srgb, var(--portal-secondary) 35%, transparent);
+  --pico-secondary-inverse: var(--portal-surface);
+}
+
+@media only screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --pico-background-color: var(--portal-surface);
+    --pico-color: var(--portal-ink);
+    --pico-h1-color: var(--portal-ink);
+    --pico-h2-color: var(--portal-ink);
+    --pico-h3-color: var(--portal-ink);
+    --pico-muted-color: var(--portal-muted);
+    --pico-muted-border-color: var(--portal-rule);
+    --pico-table-border-color: var(--portal-rule);
+    --pico-primary: var(--portal-action);
+    --pico-primary-background: var(--portal-action);
+    --pico-primary-border: var(--portal-action);
+    --pico-primary-underline: color-mix(in srgb, var(--portal-action) 50%, transparent);
+    --pico-primary-hover: var(--portal-action-hover);
+    --pico-primary-hover-background: var(--portal-action-hover);
+    --pico-primary-hover-border: var(--portal-action-hover);
+    --pico-primary-hover-underline: var(--portal-action-hover);
+    --pico-primary-focus: color-mix(in srgb, var(--portal-action) 35%, transparent);
+    --pico-primary-inverse: var(--portal-action-ink);
+    --pico-form-element-background-color: var(--portal-field);
+    --pico-form-element-focus-color: var(--portal-action);
+    --pico-form-element-border-color: color-mix(in srgb, var(--portal-ink) 22%, var(--portal-surface));
+    --pico-secondary: var(--portal-secondary);
+    --pico-secondary-background: var(--portal-secondary);
+    --pico-secondary-border: var(--portal-secondary);
+    --pico-secondary-underline: color-mix(in srgb, var(--portal-secondary) 50%, transparent);
+    --pico-secondary-hover: var(--portal-secondary-hover);
+    --pico-secondary-hover-background: var(--portal-secondary-hover);
+    --pico-secondary-hover-border: var(--portal-secondary-hover);
+    --pico-secondary-hover-underline: var(--portal-secondary-hover);
+    --pico-secondary-focus: color-mix(in srgb, var(--portal-secondary) 35%, transparent);
+    --pico-secondary-inverse: var(--portal-surface);
+  }
+}
+
+/* Type */
+
 html {
   overscroll-behavior: none;
 }
 
+h1, h2, h3, h4,
+button, [role="button"], th {
+  font-family: var(--portal-display);
+  font-weight: 600;
+}
+
+h1 { font-size: 1.728rem; line-height: 1.15; }
+h2 { font-size: 1.44rem; line-height: 1.2; }
+h3 { font-size: 1.2rem; line-height: 1.25; }
+
+.muted {
+  color: var(--portal-muted);
+}
+
+/* Frame */
+
 .portal {
   display: grid;
-  grid-template-columns: 15rem 1fr;
+  grid-template-columns: 15rem minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   height: 100vh;
+  height: 100dvh;
 }
+
+/* Sidebar: a dark panel in both themes. Group headings trail a rule; the current page is
+   underlined in the cable colour. */
 
 .portal > aside {
   display: flex;
   flex-direction: column;
-  padding: var(--pico-spacing);
+  gap: 1.5rem;
+  padding: 1.25rem 1.25rem 1rem;
   overflow-y: auto;
-  border-right: var(--pico-border-width) solid var(--pico-muted-border-color);
-  background-color: color-mix(in srgb, var(--pico-background-color), black 16%);
+  background-color: var(--portal-side);
+  color: var(--portal-side-ink);
 }
 
-.portal > aside h1 {
-  font-size: 1.25rem;
-}
-
-.portal > aside h1 a {
-  color: inherit;
+.portal > aside .name {
+  font-family: var(--portal-display);
+  font-size: 1.44rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--portal-side-ink);
   text-decoration: none;
+}
+
+.portal > aside nav,
+.portal > aside nav ul {
+  display: block;
+  margin: 0;
+  padding: 0;
 }
 
 .portal > aside nav {
   flex: 1;
 }
 
-.portal > aside nav span {
+.portal > aside nav li {
   display: block;
-  margin-top: var(--pico-spacing);
-  color: var(--pico-muted-color);
-  font-size: 0.8rem;
-  text-transform: uppercase;
+  padding: 0;
+  list-style: none;
 }
 
-.portal > aside nav ul ul {
-  margin-left: var(--pico-spacing);
+.portal > aside nav .group > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0.35rem;
+  font-family: var(--portal-display);
+  font-size: 0.833rem;
+  font-weight: 600;
+  color: var(--portal-side-muted);
+}
+
+.portal > aside nav .group > span::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--portal-side-rule);
+}
+
+.portal > aside nav a {
+  display: inline-block;
+  margin: 0 0 0.15rem;
+  padding: 0.25rem 0 0.2rem;
+  border-radius: 0;
+  font-family: var(--portal-display);
+  font-weight: 500;
+  color: color-mix(in srgb, var(--portal-side-ink) 78%, var(--portal-side));
+  text-decoration: none;
+}
+
+.portal > aside nav a:hover {
+  color: var(--portal-side-ink);
+  box-shadow: inset 0 -2px 0 var(--portal-side-rule);
+}
+
+.portal > aside nav a[aria-current="page"] {
+  font-weight: 600;
+  color: var(--portal-side-ink);
+  box-shadow: inset 0 -3px 0 var(--portal-cable);
+}
+
+.portal > aside :is(a, button):focus-visible {
+  outline: 2px solid var(--portal-cable);
+  outline-offset: 3px;
 }
 
 .portal > aside footer {
   display: flex;
-  flex-direction: column;
-  gap: calc(var(--pico-spacing) / 2);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--portal-side-rule);
+  font-size: 0.875rem;
+  color: var(--portal-side-muted);
+}
+
+.portal > aside footer .viewer {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .portal > aside footer form {
-  margin-bottom: 0;
+  margin: 0;
 }
 
-.portal > aside footer [role="button"],
-.portal > aside footer button {
-  width: 100%;
+.portal > aside footer :is(button, [role="button"]).outline {
+  --pico-background-color: transparent;
+  --pico-border-color: var(--portal-side-rule);
+  --pico-color: var(--portal-side-ink);
+
+  width: auto;
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
+
+.portal > aside footer :is(button, [role="button"]).outline:is(:hover, :focus) {
+  --pico-background-color: transparent;
+  --pico-color: var(--portal-side-ink);
+  --pico-border-color: var(--portal-side-muted);
+}
+
+/* Page: breadcrumbs sit above the heading, small, as the way back up. */
 
 .portal > .page {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
 }
 
 .portal > .page > header {
-  padding: var(--pico-spacing) calc(var(--pico-spacing) * 2);
-  border-bottom: var(--pico-border-width) solid var(--pico-muted-border-color);
-  background-color: color-mix(in srgb, var(--pico-background-color), black 8%);
+  padding: 1.25rem 2rem 1rem;
+  border-bottom: 1px solid var(--portal-rule);
 }
 
 .portal > .page > header nav {
   --pico-nav-breadcrumb-divider: "›";
+  font-size: 0.875rem;
+  color: var(--portal-muted);
+}
+
+.portal > .page > header nav ul {
+  margin: 0;
+  padding: 0;
 }
 
 .portal > .page > header nav li {
-  padding-block: 0;
+  padding: 0 0 0.15rem;
 }
 
-.portal > .page > header h2 {
-  display: inline;
-  margin-bottom: 0;
-  font-size: 1.25rem;
+.portal > .page > header nav li:not(:last-child)::after {
+  margin-inline: 0.4rem;
+}
+
+.portal > .page > header nav a {
+  color: var(--portal-muted);
+}
+
+.portal > .page > header h1 {
+  margin: 0;
 }
 
 .portal > .page > main {
   flex: 1;
   min-height: 0;
-  padding: var(--pico-spacing) calc(var(--pico-spacing) * 2);
+  padding: 1.5rem 2rem 3rem;
   overflow-y: auto;
+}
+
+.portal > .page > main > * {
+  max-width: 72rem;
+}
+
+.portal > .page > main p {
+  max-width: 70ch;
+}
+
+/* Tables are for scanning: figures line up, row buttons stay small and to the right. */
+
+main table {
+  font-variant-numeric: tabular-nums;
+}
+
+main th {
+  font-size: 0.875rem;
+  color: var(--portal-muted);
+}
+
+main thead :is(th, td) {
+  border-bottom: 1px solid color-mix(in srgb, var(--portal-ink) 30%, transparent);
+}
+
+main :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+}
+
+main td form {
+  margin: 0;
+}
+
+main td.actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+main td.actions form {
+  display: inline-block;
+}
+
+main td.actions :is(button, [role="button"]) {
+  width: auto;
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.875rem;
+}
+
+/* Notices answer an action, so they fade in where the swap put them. */
+
+main :is([role="status"], [role="alert"]) {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--portal-ok);
+  border-radius: 0 var(--pico-border-radius) var(--pico-border-radius) 0;
+  background-color: color-mix(in srgb, var(--portal-ok) 10%, transparent);
+  animation: portal-notice 180ms ease-out;
+}
+
+main [role="alert"] {
+  border-left-color: var(--portal-fail);
+  background-color: color-mix(in srgb, var(--portal-fail) 10%, transparent);
+}
+
+@keyframes portal-notice {
+  from { opacity: 0; }
+}
+
+/* Status lights */
+
+.led {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.led::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background-color: var(--portal-muted);
+}
+
+.led[data-state="ok"]::before {
+  background-color: var(--portal-ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-ok) 22%, transparent);
+}
+
+.led[data-state="warn"]::before {
+  background-color: var(--portal-warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-warn) 22%, transparent);
+}
+
+.led[data-state="fail"]::before {
+  background-color: var(--portal-fail);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portal-fail) 22%, transparent);
+}
+
+/* Narrow screens: the sidebar becomes a bar across the top, the strip along its top edge. */
+
+@media (max-width: 48rem) {
+  .portal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .portal > aside {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1rem 0.5rem;
+  }
+
+  .portal > aside nav {
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .portal > aside nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+
+  .portal > aside nav .group > span {
+    display: none;
+  }
+
+  .portal > aside footer {
+    margin-left: auto;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .portal > .page > header,
+  .portal > .page > main {
+    padding-inline: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main :is([role="status"], [role="alert"]) {
+    animation: none;
+  }
+}
+
+/* Destructive actions: red, filled or outlined. */
+
+:is(button, [type="submit"], [type="button"], [role="button"]).danger {
+  --pico-background-color: var(--portal-fail);
+  --pico-border-color: var(--portal-fail);
+  --pico-color: var(--portal-fail-ink);
+  --pico-primary-focus: color-mix(in srgb, var(--portal-fail) 35%, transparent);
+}
+
+:is(button, [type="submit"], [type="button"], [role="button"]).danger:is(:hover, :active, :focus) {
+  --pico-background-color: var(--portal-fail-hover);
+  --pico-border-color: var(--portal-fail-hover);
+  --pico-color: var(--portal-fail-ink);
+}
+
+:is(button, [type="submit"], [type="button"], [role="button"]).danger.outline {
+  --pico-background-color: transparent;
+  --pico-border-color: var(--portal-fail);
+  --pico-color: var(--portal-fail);
+}
+
+:is(button, [type="submit"], [type="button"], [role="button"]).danger.outline:is(:hover, :active, :focus) {
+  --pico-background-color: color-mix(in srgb, var(--portal-fail) 10%, transparent);
+  --pico-border-color: var(--portal-fail-hover);
+  --pico-color: var(--portal-fail-hover);
+}
+
+/* Toasts stack in the bottom corner, newest last, nearest the hand. */
+
+.toasts {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.6rem 0.6rem 0.85rem;
+  border: 1px solid var(--portal-rule);
+  border-left: 3px solid var(--portal-ok);
+  border-radius: var(--pico-border-radius);
+  background-color: var(--portal-surface);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--portal-ink) 14%, transparent);
+  pointer-events: auto;
+  animation: portal-toast-in 160ms ease-out;
+}
+
+.toast[data-kind="error"] {
+  border-left-color: var(--portal-fail);
+}
+
+.toast p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.toast .dismiss {
+  flex: none;
+  width: auto;
+  margin: 0;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--portal-muted);
+}
+
+.toast .dismiss:hover {
+  color: var(--portal-ink);
+}
+
+.toast.leaving {
+  animation: portal-toast-out 140ms ease-in forwards;
+}
+
+@keyframes portal-toast-in {
+  from { opacity: 0; transform: translateY(0.5rem); }
+}
+
+@keyframes portal-toast-out {
+  to { opacity: 0; }
+}
+
+@media (max-width: 48rem) {
+  .toasts {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
 }

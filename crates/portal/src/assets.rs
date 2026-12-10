@@ -3,9 +3,35 @@ use axum::{Router, http::header, routing::get};
 const HTMX: &[u8] = include_bytes!("../assets/htmx.min.js");
 const PICO: &[u8] = include_bytes!("../assets/pico.min.css");
 const PORTAL: &[u8] = include_bytes!("../assets/portal.css");
+const PORTAL_JS: &[u8] = include_bytes!("../assets/portal.js");
+
+/// Barlow, under the SIL Open Font License; see `assets/fonts/OFL.txt`.
+const FONTS: [(&str, &[u8]); 5] = [
+    (
+        "fonts/barlow-400.woff2",
+        include_bytes!("../assets/fonts/barlow-400.woff2"),
+    ),
+    (
+        "fonts/barlow-500.woff2",
+        include_bytes!("../assets/fonts/barlow-500.woff2"),
+    ),
+    (
+        "fonts/barlow-600.woff2",
+        include_bytes!("../assets/fonts/barlow-600.woff2"),
+    ),
+    (
+        "fonts/barlow-semi-condensed-500.woff2",
+        include_bytes!("../assets/fonts/barlow-semi-condensed-500.woff2"),
+    ),
+    (
+        "fonts/barlow-semi-condensed-600.woff2",
+        include_bytes!("../assets/fonts/barlow-semi-condensed-600.woff2"),
+    ),
+];
 
 const JS: &str = "text/javascript; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
+const WOFF2: &str = "font/woff2";
 
 /// A file the portal serves under `/static/`, vendored so the portal needs no outside network.
 pub(crate) struct Asset {
@@ -19,12 +45,24 @@ impl Asset {
         Self::new("htmx.min.js", JS, HTMX)
     }
 
+    /// The portal's own script: toasts, and errors for requests that fail outright.
+    pub(crate) fn script() -> Self {
+        Self::new("portal.js", JS, PORTAL_JS)
+    }
+
     pub(crate) fn pico() -> Self {
         Self::new("pico.min.css", CSS, PICO)
     }
 
     pub(crate) fn portal() -> Self {
         Self::new("portal.css", CSS, PORTAL)
+    }
+
+    /// The typefaces `portal.css` loads, by URLs relative to it.
+    pub(crate) fn fonts() -> impl Iterator<Item = Self> {
+        FONTS
+            .into_iter()
+            .map(|(name, bytes)| Self::new(name, WOFF2, bytes))
     }
 
     pub(crate) fn stylesheet(name: &str, css: &'static str) -> Self {

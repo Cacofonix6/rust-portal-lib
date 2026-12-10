@@ -7,9 +7,18 @@
 //! Askama resolves `{% extends %}` against the crate being compiled, so a service's templates
 //! cannot extend a layout from this crate. Instead each page renders only its content, and
 //! [`PortalCx::page`] wraps it in the portal's shell: the head, sidebar and breadcrumbs.
+//!
+//! Two ways to tell the user how something went:
+//! - [`Notice`] sits in the page, next to the form it is about. Use it for problems the user
+//!   fixes right there, like a missing field.
+//! - [`Toast`] pops up in the corner, by way of htmx. Use it for outcomes that have no place
+//!   on the page, like a row that was just deleted, or a job that failed to start. Requests
+//!   that fail outright (a 500, or no answer at all) get an error toast without the service
+//!   doing anything.
 
 mod assets;
 mod auth;
+mod cable;
 mod context;
 mod error;
 mod middleware;
@@ -18,11 +27,14 @@ mod notice;
 mod page;
 mod portal;
 mod shell;
+mod toast;
 
 pub use auth::{NoAuth, Outcome, PortalAuth, RemoteUser, SignOut, TrustedHeader};
+pub use cable::Cable;
 pub use context::PortalCx;
 pub use error::PortalError;
 pub use nav::Nav;
 pub use notice::Notice;
 pub use page::Page;
 pub use portal::Portal;
+pub use toast::Toast;

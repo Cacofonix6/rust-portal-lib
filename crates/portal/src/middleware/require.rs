@@ -11,6 +11,7 @@ use crate::{
     auth::{Outcome, PortalAuth},
     context::Viewer,
     error::PortalError,
+    toast::Toast,
 };
 
 /// What the guard needs: the portal's auth, and its base path for redirects.
@@ -62,8 +63,31 @@ pub(crate) async fn require<A: PortalAuth>(
             }
         }
 
-        Ok(Outcome::Deny(status)) => status.into_response(),
+        Ok(Outcome::Deny(status)) => {
+            // htmx would swap the empty refusal into its target, blanking that part of the
+            // page, so it is told to swap nothing and to say why instead.
+            if parts.headers.contains_key("hx-request") {
+                (
+                    status,
+                    [("hx-reswap", "none")],
+                    Toast::error(refusal(status)),
+                    (),
+                )
+                    .into_response()
+            } else {
+                status.into_response()
+            }
+        }
 
         Err(failure) => PortalError::from(failure).into_response(),
+    }
+}
+
+/// What a toast says when the guard refuses an htmx request.
+fn refusal(status: StatusCode) -> &'static str {
+    match status {
+        StatusCode::UNAUTHORIZED => "You're signed out. Reload the page to sign in again.",
+        StatusCode::FORBIDDEN => "Your account doesn't have access to this portal.",
+        _ => "The portal refused that request. Reload the page and try again.",
     }
 }

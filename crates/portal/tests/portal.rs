@@ -74,12 +74,15 @@ async fn renders_the_page_inside_the_shell() {
     let (status, _, html) = send(app, get_req("/things")).await;
 
     assert_eq!(status, StatusCode::OK);
-    assert!(html.contains("<title>Hello · Lab</title>"));
+    assert!(html.contains("<title>Hello – Lab</title>"));
     assert!(html.contains(r#"<a href="/things" aria-current="page">Things</a>"#));
     assert!(html.contains(r#"<a href="/">Home</a>"#));
     assert!(html.contains(r#"<li><a href="/things">Things</a></li>"#));
     assert!(html.contains("<p>Hello &#60;world&#62;</p>"), "{html}");
-    assert!(html.contains(r#"<p role="alert">Bad &#60;input&#62;</p>"#), "{html}");
+    assert!(
+        html.contains(r#"<p role="alert">Bad &#60;input&#62;</p>"#),
+        "{html}"
+    );
     assert!(!html.contains("Sign out"));
 }
 
@@ -96,7 +99,10 @@ async fn renders_only_the_section_htmx_targets() {
     let (status, response, html) = send(app, request).await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(html.trim(), r#"<ul id="list"><li>&#60;world&#62;</li></ul>"#);
+    assert_eq!(
+        html.trim(),
+        r#"<ul id="list"><li>&#60;world&#62;</li></ul>"#
+    );
     assert_eq!(response.headers()[header::VARY], "HX-Target");
 }
 
@@ -110,14 +116,20 @@ async fn puts_links_and_assets_under_the_base_path() {
 
     let (_, _, html) = send(app.clone(), get_req("/admin/things")).await;
 
-    assert!(html.contains(r#"<a href="/admin/things" aria-current="page">"#), "{html}");
+    assert!(
+        html.contains(r#"<a href="/admin/things" aria-current="page">"#),
+        "{html}"
+    );
     assert!(html.contains(r#"<li><a href="/admin/things">Things</a></li>"#));
     assert!(html.contains(r#"src="/admin/static/htmx.min.js?v="#));
 
     let (status, response, _) = send(app, get_req("/admin/static/pico.min.css")).await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(response.headers()[header::CONTENT_TYPE], "text/css; charset=utf-8");
+    assert_eq!(
+        response.headers()[header::CONTENT_TYPE],
+        "text/css; charset=utf-8"
+    );
 }
 
 #[tokio::test]
@@ -135,7 +147,12 @@ async fn serves_extra_stylesheets_after_the_portals() {
     let (_, response, css) = send(app, get_req("/static/lab.css")).await;
 
     assert_eq!(css, "body { color: red }");
-    assert!(response.headers()[header::CACHE_CONTROL].to_str().unwrap().contains("immutable"));
+    assert!(
+        response.headers()[header::CACHE_CONTROL]
+            .to_str()
+            .unwrap()
+            .contains("immutable")
+    );
 }
 
 #[tokio::test]
@@ -195,7 +212,10 @@ async fn trusted_header_shows_the_user_and_sign_out() {
 
     let (_, _, html) = send(app, request).await;
 
-    assert!(html.contains("Signed in as <strong>Gus W</strong>"), "{html}");
+    assert!(
+        html.contains("<span class=\"viewer\">Gus W</span>"),
+        "{html}"
+    );
     assert!(html.contains(r#"href="https://auth.lab/logout""#));
 }
 
@@ -258,4 +278,38 @@ async fn portal_cx_outside_the_portal_is_an_error() {
     let response = app.oneshot(get_req("/")).await.unwrap().into_response();
 
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+}
+
+#[tokio::test]
+async fn refusing_htmx_swaps_nothing_and_says_why() {
+    let app = Portal::new("Lab")
+        .auth(TrustedHeader::authelia())
+        .router(pages());
+
+    let request = Request::get("/whoami")
+        .header("hx-request", "true")
+        .body(Body::empty())
+        .unwrap();
+
+    let (status, response, _) = send(app, request).await;
+
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(response.headers()["hx-reswap"], "none");
+
+    let trigger = response.headers()["hx-trigger"].to_str().unwrap();
+    assert!(trigger.contains(r#""kind":"error""#), "{trigger}");
+    assert!(trigger.contains("signed out"), "{trigger}");
+}
+
+#[tokio::test]
+async fn the_shell_has_the_toast_region_and_script() {
+    let app = Portal::new("Lab").router(pages());
+
+    let (_, _, html) = send(app.clone(), get_req("/")).await;
+
+    assert!(html.contains(r#"<div id="toasts" class="toasts" hx-preserve aria-live="polite">"#));
+    assert!(html.contains(r#"src="/static/portal.js?v="#));
+
+    let (status, _, _) = send(app, get_req("/static/portal.js")).await;
+    assert_eq!(status, StatusCode::OK);
 }
